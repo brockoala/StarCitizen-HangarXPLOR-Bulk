@@ -4,11 +4,13 @@
   
   var styles = [
     'web_resources/HangarXPLOR.Bulk.css',
+    'web_resources/HangarXPLOR.Selection.css',
     'web_resources/HangarXPLOR.BulkLayout.css',
    ];
   
   var scripts = [
       'web_resources/HangarXPLOR.BulkLayout.js',
+      'web_resources/HangarXPLOR.Selection.js',
       'web_resources/HangarXPLOR.BulkUI.js',
 
   ];

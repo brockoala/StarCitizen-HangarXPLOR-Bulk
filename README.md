@@ -24,6 +24,12 @@ Open **Date range** under Search to filter by the pledge's **Created** date. Set
 
 Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. Hold Ctrl (Command on macOS) while dragging to add to the selection, or press Esc to cancel the drag.
 
+## Hangar Selection Tools for Chrome
+
+The Chrome Web Store edition is a selection-only companion to [Star Citizen Hangar XPLORer](https://chromewebstore.google.com/detail/star-citizen-hangar-xplor/bhkgemjdepodofcnmekdobmmbifemhkc). It includes the selection tools, date filter, and layouts above. Run `python chrome_store/build.py <output-directory>` to build the store ZIP. To load it locally, extract the ZIP and select the extracted folder in **Load unpacked**.
+
+[Credits](chrome_store/CREDITS.md) · [Privacy policy](chrome_store/PRIVACY.md) · [Store listing](chrome_store/LISTING.md)
+
 # Browser Support 
 
 * [Google Chrome Extension]

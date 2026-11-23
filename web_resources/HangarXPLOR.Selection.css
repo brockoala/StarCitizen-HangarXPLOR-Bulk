@@ -1,0 +1,184 @@
+/* Under .js-custom-search-wrapper. Left inset matches its margin-left: 10px; 12px matches .js-custom-search. */
+.js-custom-controls > .js-custom-search-wrapper + div.bulkxplor-selection {
+  clear: both;
+  box-sizing: border-box;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin: 6px 0 0 10px;
+  padding-block: 0.35rem;
+  padding-inline: 0.6rem;
+  border: 1px solid #21485b;
+  border-inline-start: 2px solid #79deef;
+  background: #081620;
+  color: #a5c3d0;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  container: bulkxplor-selection / inline-size;
+
+  & button.bulkxplor-selection__button {
+    box-sizing: border-box;
+    flex: 0 1 auto;
+    max-inline-size: 100%;
+    margin: 0;
+    padding-block: 0.3rem;
+    padding-inline: 0.7rem;
+    border: 1px solid #21485b;
+    border-radius: 0;
+    background: #081620;
+    color: #a5c3d0;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: normal;
+    text-align: center;
+    text-decoration: none;
+    text-transform: none;
+    white-space: nowrap;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  & button.bulkxplor-selection__button--primary {
+    color: #d6f8ff;
+  }
+
+  & button.bulkxplor-selection__button:hover:not(:disabled):not([aria-disabled="true"]) {
+    border-color: #79deef;
+    color: #d6f8ff;
+  }
+
+  & button.bulkxplor-selection__button:active:not(:disabled):not([aria-disabled="true"]) {
+    border-color: #79deef;
+    color: #79deef;
+  }
+
+  & button.bulkxplor-selection__button:focus-visible {
+    outline: 2px solid #79deef;
+    outline-offset: 2px;
+    border-color: #79deef;
+  }
+
+  & button.bulkxplor-selection__button:disabled,
+  & button.bulkxplor-selection__button[aria-disabled="true"] {
+    border-color: #21485b;
+    background: #081620;
+    color: #6f92a3;
+    cursor: default;
+  }
+
+  & .bulkxplor-selection__status {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin-inline-start: auto;
+    color: #a5c3d0;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  & .bulkxplor-selection__status[role="status"],
+  & .bulkxplor-selection__status [role="status"] {
+    padding-block: 0.1rem;
+    padding-inline: 0.15rem;
+  }
+}
+
+@container bulkxplor-selection (max-width: 28rem) {
+  .js-custom-controls > .js-custom-search-wrapper + div.bulkxplor-selection .bulkxplor-selection__status {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+    white-space: normal;
+  }
+}
+
+@container bulkxplor-selection (max-width: 18rem) {
+  .js-custom-controls > .js-custom-search-wrapper + div.bulkxplor-selection button.bulkxplor-selection__button {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+}
+
+.js-custom-controls > .js-custom-search-wrapper + .bulkxplor-selection {
+  & .bulkxplor-date__toggle {
+    min-inline-size: 0;
+    white-space: normal;
+  }
+
+  & .bulkxplor-date__toggle[data-active="true"] {
+    background: #102936;
+    border-color: #43889c;
+    color: #d6f8ff;
+  }
+
+  & .bulkxplor-date__panel:not([hidden]) {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 8px 10px;
+    min-inline-size: 0;
+    box-sizing: border-box;
+    padding: 8px 0 3px;
+    border-block-start: 1px solid #21485b;
+  }
+
+  & .bulkxplor-date__field {
+    display: grid;
+    flex: 1 1 8rem;
+    gap: 4px;
+    min-inline-size: 0;
+    max-inline-size: 11.5rem;
+    margin: 0;
+    color: #a5c3d0;
+    font: inherit;
+  }
+
+  & .bulkxplor-date__field input {
+    box-sizing: border-box;
+    color-scheme: dark;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 29px;
+    margin: 0;
+    padding: 4px 8px;
+    border: 1px solid #21485b;
+    border-radius: 0;
+    background: #050f17;
+    color: #d6f8ff;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .bulkxplor-date__field input:focus-visible {
+    outline: 2px solid #79deef;
+    outline-offset: 2px;
+  }
+
+  & .bulkxplor-date__field input[aria-invalid="true"] {
+    border-color: #f49b84;
+  }
+
+  & .bulkxplor-date__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 7px;
+  }
+
+  & .bulkxplor-date__actions button {
+    min-block-size: 29px;
+  }
+
+  & .bulkxplor-date__message {
+    flex-basis: 100%;
+    margin: 0;
+    color: #f6ae9c;
+    font: inherit;
+  }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hangar Selection Tools</title>
+<style>
+  :root { color-scheme: dark; background: #09151e; color: #d1e5ed; font: 14px/1.5 system-ui, sans-serif; }
+  body { box-sizing: border-box; width: 340px; margin: 0; padding: 20px; }
+  header { display: flex; align-items: center; gap: 10px; }
+  h1 { margin: 0; color: #e6f8ff; font-size: 17px; line-height: 1.3; }
+  section { border-top: 1px solid #294755; margin-top: 16px; padding-top: 12px; }
+  h2 { color: #e6f8ff; margin: 0 0 4px; font-size: 14px; }
+  a { color: #91e8f7; }
+  ul { list-style: none; padding: 0; margin: 0 0 12px; }
+  button { min-height: 34px; background: #102c3a; color: #e6f8ff; border: 1px solid #5592a6; border-radius: 4px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 2px solid #79deef; outline-offset: 3px; }
+  #permission-status { margin: 8px 0 0; font-size: 13px; }
+</style>
+<script src="about.js" defer></script>
+<body>
+  <header>
+    <img src="icons/selection-48.png" width="40" height="40" alt="">
+    <h1>Hangar Selection Tools</h1>
+  </header>
+  <p>Filter and select pledges in your RSI hangar. Requires <a href="https://chromewebstore.google.com/detail/star-citizen-hangar-xplor/bhkgemjdepodofcnmekdobmmbifemhkc" target="_blank" rel="noreferrer">Star Citizen Hangar XPLORer</a>.</p>
+  <section>
+    <h2>Credits</h2>
+    <ul>
+      <li><a href="https://github.com/dolkensp/HangarXPLOR" target="_blank" rel="noreferrer">Peter Dolkens (alluran)</a> · original creator</li>
+      <li><a href="https://github.com/Dwayde/StarCitizen-HangarXPLOR-Bulk" target="_blank" rel="noreferrer">Dwayde Wade</a> · Bulk XPLORer fork</li>
+      <li><a href="https://github.com/brockoala/StarCitizen-HangarXPLOR-Bulk/tree/codex/chrome-web-store" target="_blank" rel="noreferrer">brockoala</a> · selection tools</li>
+    </ul>
+    <a href="https://github.com/brockoala/StarCitizen-HangarXPLOR-Bulk/blob/codex/chrome-web-store/chrome_store/PRIVACY.md" target="_blank" rel="noreferrer">Privacy policy</a>
+  </section>
+  <section>
+    <button id="reset-permission" type="button" disabled>Reset hangar permission</button>
+    <p id="permission-status" role="status"></p>
+  </section>
+</body>
+</html>

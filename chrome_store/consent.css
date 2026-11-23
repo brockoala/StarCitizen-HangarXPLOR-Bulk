@@ -1,0 +1,46 @@
+#billing .hangar-selection-consent {
+  box-sizing: border-box;
+  margin: 0 0 18px;
+  padding: 16px 20px;
+  border: 1px solid #284f61;
+  border-inline-start: 3px solid #79deef;
+  background: #081620;
+  color: #cee3eb;
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#billing .hangar-selection-consent h2 {
+  margin: 0 0 6px;
+  color: #d6f8ff;
+  font: 600 18px/1.3 system-ui, sans-serif;
+  text-transform: none;
+}
+
+#billing .hangar-selection-consent p {
+  margin: 0 0 10px;
+}
+
+#billing .hangar-selection-consent a {
+  color: #9ceffa;
+  text-decoration: underline;
+}
+
+#billing .hangar-selection-consent button {
+  padding: 6px 12px;
+  border: 1px solid #79deef;
+  background: #11313e;
+  color: #e6fbff;
+  cursor: pointer;
+}
+
+#billing .hangar-selection-consent :is(a, button):focus-visible {
+  outline: 2px solid #79deef;
+  outline-offset: 3px;
+}
+
+#billing .hangar-selection-consent p[role="status"] {
+  margin-block: 8px 0;
+}
