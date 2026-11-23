@@ -20,6 +20,10 @@ For this fork in Chrome or Edge, disable the store version of Bulk XPLORer and k
 
 Use the hangar search and filters to narrow the list, then choose **Select all shown**. It replaces the selection with the pledges on the current results page, including rows below the fold. Set the page size to **Display All** to select every match at once. **Clear selection** clears selections across all pages. Press Tab from Search to reach the selection controls, or Right Arrow at the end of the query to accept a suggestion. Review the selected pledges before choosing a bulk action.
 
+Open **Date range** under Search to filter by the pledge's **Created** date. Set either or both bounds and choose **Apply dates**. Both endpoints are included, and the range combines with Search and the other hangar filters. Use **Clear dates** to remove it.
+
+Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. Hold Ctrl (Command on macOS) while dragging to add to the selection, or press Esc to cancel the drag.
+
 # Browser Support 
 
 * [Google Chrome Extension]

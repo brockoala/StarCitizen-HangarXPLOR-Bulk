@@ -4,9 +4,11 @@
   
   var styles = [
     'web_resources/HangarXPLOR.Bulk.css',
+    'web_resources/HangarXPLOR.BulkLayout.css',
    ];
   
   var scripts = [
+      'web_resources/HangarXPLOR.BulkLayout.js',
       'web_resources/HangarXPLOR.BulkUI.js',
 
   ];
@@ -33,6 +35,7 @@
     var script = document.createElement('script');
     script.id = namespace + '-js-' + i;
     script.type = 'text/javascript';
+    script.async = false;
     script.src = scriptURL;
     document.body.appendChild(script);
   }

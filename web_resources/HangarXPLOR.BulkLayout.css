@@ -1,0 +1,225 @@
+/* Match the inset of the Search and selection controls. */
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) {
+  box-sizing: border-box;
+  padding-inline-start: 10px;
+}
+
+/* Keep the native details row intact when a compact pledge is expanded. */
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li {
+  margin-block-end: 3px;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) {
+  position: relative;
+  box-sizing: border-box;
+  min-block-size: 0;
+  margin: 0;
+  padding: 5px 10px;
+  border-inline-start: 2px solid transparent;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row.js-selected {
+  border-inline-start-color: #79deef;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .basic-infos {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 9px;
+  align-items: center;
+  min-block-size: 0;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .basic-infos::before,
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .basic-infos::after {
+  display: none;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .item-image-wrapper {
+  margin: 0;
+  padding: 2px;
+  inline-size: 32px;
+  block-size: 32px;
+  box-sizing: border-box;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .item-image-wrapper .image {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .wrapper-col {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, max-content);
+  column-gap: clamp(6px, 2vw, 18px);
+  min-inline-size: 0;
+  margin: 0;
+  padding-inline-end: 32px;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .title-col {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .title-col h3 {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+  line-height: 17px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) :is(.availability, .items-col) {
+  display: none;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .date-col {
+  float: none;
+  overflow: hidden;
+  inline-size: auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 11px;
+  line-height: 15px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .date-col label {
+  display: inline;
+  margin-inline-end: 0.3em;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .js-expand-arrow {
+  inset-block-start: 50%;
+  inset-inline-end: 13px;
+  margin-block-start: -10px;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .js-expand-arrow .effect {
+  pointer-events: none;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) > .line {
+  display: none;
+}
+
+.js-custom-controls > .js-custom-search-wrapper + .bulkxplor-selection .bulkxplor-layout__control {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 24px;
+  margin: 0;
+  padding: 2px 4px 2px 7px;
+  border: 1px solid #21485b;
+  border-radius: 0;
+  background: #081620;
+  color: #d6f8ff;
+  font: inherit;
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+.js-custom-controls > .js-custom-search-wrapper + .bulkxplor-selection .bulkxplor-layout__control:focus-visible {
+  outline: 2px solid #79deef;
+  outline-offset: 2px;
+}
+
+.bulkxplor-layout--dragging,
+.bulkxplor-layout--dragging * {
+  user-select: none !important;
+}
+
+.bulkxplor-layout--dragging .js-inventory {
+  cursor: crosshair;
+}
+
+.bulkxplor-layout__marquee:not([hidden]) {
+  position: fixed;
+  z-index: 2147483646;
+  box-sizing: border-box;
+  border: 1px solid #79deef;
+  background: rgb(121 222 239 / 14%);
+  box-shadow: 0 0 0 1px rgb(5 15 23 / 80%);
+  pointer-events: none;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  align-items: start;
+  gap: 6px;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid::before,
+#billing .js-inventory.bulkxplor-layout--grid::after {
+  display: none;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid > li,
+#billing .js-inventory.bulkxplor-layout--grid > .empty-list {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid > li {
+  border: 1px solid #21485b;
+  background: #081620;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid > li:has(> .row.js-selected) {
+  border-color: #79deef;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid[hidden],
+#billing .js-inventory.bulkxplor-layout--grid > li[hidden] {
+  display: none;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid > li:has(> .row.active),
+#billing .js-inventory.bulkxplor-layout--grid > .empty-list {
+  grid-column: 1 / -1;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid > li > .row:not(.active) {
+  padding-block: 8px;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid > li > .row:not(.active) .basic-infos {
+  grid-template-columns: 42px minmax(0, 1fr);
+  min-block-size: 60px;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid > li > .row:not(.active) .item-image-wrapper {
+  inline-size: 42px;
+  block-size: 42px;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid > li > .row:not(.active) .wrapper-col {
+  grid-template-columns: minmax(0, 1fr);
+  padding-inline-end: 24px;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid > li > .row:not(.active) .title-col h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#billing .js-inventory.bulkxplor-layout--grid > li > .row:not(.active) .date-col label {
+  display: none;
+}

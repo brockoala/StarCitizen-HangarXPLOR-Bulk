@@ -10,6 +10,164 @@ HangarXPLOR.BulkEnabled = true;
     let toolbar;
     let stopWatching = () => {};
 
+    const dateFilter = 'BulkXPLORCreatedDate';
+    const dateMonths = 'january february march april may june july august september october november december'.split(' ');
+    const pledgeDates = new WeakMap();
+    let fromDate = '';
+    let toDate = '';
+    let dateFilterHook;
+
+    function calendarDay(pledge) {
+        if (pledgeDates.has(pledge)) return pledgeDates.get(pledge);
+        const column = pledge.querySelector?.('.date-col:not(.melt-col)');
+        const raw = column?.querySelector('time[datetime]')?.getAttribute('datetime') ??
+            column?.textContent.replace(/^\s*Created:\s*/i, '').trim() ?? '';
+        const iso = raw.match(/^(\d{4}-\d{2}-\d{2})(?:$|T)/);
+        const english = raw.match(/^([a-z]+)\s+(\d{1,2}),\s+(\d{4})$/i);
+        let date = iso?.[1] ?? '';
+        if (english) {
+            const monthName = english[1].toLowerCase();
+            const month = dateMonths.findIndex(name => name === monthName || name.slice(0, 3) === monthName) + 1;
+            if (month) date = english[3] + '-' + String(month).padStart(2, '0') + '-' + english[2].padStart(2, '0');
+        }
+        // UTC round-trip rejects impossible calendar dates without shifting the displayed day.
+        const parsed = new Date(date + 'T00:00:00Z');
+        if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) date = '';
+        pledgeDates.set(pledge, date);
+        return date;
+    }
+
+    function connectDateFilter() {
+        if (HangarXPLOR.Filter === dateFilterHook) return;
+        const original = HangarXPLOR.Filter;
+        dateFilterHook = function (pledges, filter) {
+            if (filter !== dateFilter) return original.apply(this, arguments);
+            if (!fromDate && !toDate) return pledges;
+            return pledges.filter(pledge => {
+                const date = calendarDay(pledge);
+                return date && (!fromDate || date >= fromDate) && (!toDate || date <= toDate);
+            });
+        };
+        HangarXPLOR.Filter = dateFilterHook;
+    }
+
+    function mountDates(toolbar, status, button, render, signal) {
+        connectDateFilter();
+        const toggle = button('Date range', 'bulkxplor-date__toggle');
+        toggle.title = 'Filter by the pledge’s Created date';
+        const panel = document.createElement('div');
+        panel.className = 'bulkxplor-date__panel';
+        panel.id = 'bulkxplor-date-panel';
+        panel.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-controls', panel.id);
+
+        const filter = document.createElement('input');
+        filter.type = 'hidden';
+        filter.className = 'js-custom-filter';
+        filter.value = dateFilter;
+
+        const message = document.createElement('p');
+        message.id = 'bulkxplor-date-message';
+        message.className = 'bulkxplor-date__message';
+        message.setAttribute('role', 'status');
+        message.hidden = true;
+
+        function field(label, value) {
+            const wrapper = document.createElement('label');
+            wrapper.className = 'bulkxplor-date__field';
+            const input = document.createElement('input');
+            input.type = 'date';
+            input.value = value;
+            wrapper.append(label, input);
+            panel.append(wrapper);
+            return input;
+        }
+
+        const from = field('Start date', fromDate);
+        const to = field('End date', toDate);
+        const apply = button('Apply dates', 'bulkxplor-selection__button--primary');
+        const clear = button('Clear dates');
+        const actions = document.createElement('div');
+        actions.className = 'bulkxplor-date__actions';
+        actions.append(apply, clear);
+        panel.append(actions, message);
+        status.before(toggle);
+        toolbar.append(filter, panel);
+
+        const formatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+        function format(date) {
+            return formatter.format(new Date(date + 'T00:00:00Z'));
+        }
+
+        function updateToggle() {
+            const summary = fromDate && toDate ? (fromDate === toDate ? format(fromDate) :
+                format(fromDate) + ' – ' + format(toDate)) :
+                fromDate ? 'From ' + format(fromDate) : toDate ? 'Through ' + format(toDate) : '';
+            toggle.textContent = summary || 'Date range';
+            toggle.setAttribute('aria-label', summary ? 'Date range: ' + summary : 'Date range');
+            toggle.dataset.active = String(Boolean(summary));
+        }
+
+        function setError(text, field) {
+            message.hidden = !text;
+            message.textContent = text;
+            for (const input of [from, to]) {
+                input.removeAttribute('aria-invalid');
+                input.removeAttribute('aria-describedby');
+            }
+            if (field) {
+                field.setAttribute('aria-invalid', 'true');
+                field.setAttribute('aria-describedby', message.id);
+                field.focus();
+            }
+        }
+
+        function applyDates() {
+            const invalid = [from, to].find(input => !input.validity.valid || input.value.length > 10);
+            if (invalid) {
+                setError('Enter a valid date.', invalid);
+                return;
+            }
+            if (from.value && to.value && from.value > to.value) {
+                setError('End date must be on or after the start date.', to);
+                return;
+            }
+            setError('');
+            fromDate = from.value;
+            toDate = to.value;
+            updateToggle();
+            connectDateFilter();
+            HangarXPLOR._pageNo = 1;
+            render();
+        }
+
+        toggle.addEventListener('click', () => {
+            panel.hidden = !panel.hidden;
+            toggle.setAttribute('aria-expanded', String(!panel.hidden));
+        }, { signal });
+        apply.addEventListener('click', applyDates, { signal });
+        clear.addEventListener('click', () => {
+            from.value = '';
+            to.value = '';
+            applyDates();
+        }, { signal });
+        panel.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                panel.hidden = true;
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.focus();
+                return;
+            }
+            if (event.key !== 'Enter' || !event.target.matches('input')) return;
+            event.preventDefault();
+            event.stopPropagation();
+            applyDates();
+        }, { signal });
+        panel.addEventListener('input', () => setError(''), { signal });
+        updateToggle();
+    }
+
     function updateSelection(pledge, selected) {
         pledge.filters.is_selected = selected;
         for (const row of pledge.querySelectorAll('.row')) {
@@ -22,7 +180,8 @@ HangarXPLOR.BulkEnabled = true;
         const search = input?.closest('.js-custom-search-wrapper');
         const list = HangarXPLOR.$list?.[0];
         const bulkPanel = HangarXPLOR.$bulkUI?.$inner?.[0];
-        if (!search || !list || !bulkPanel || typeof HangarXPLOR.RefreshBulkUI !== 'function') return;
+        if (!search || !list || !bulkPanel || typeof HangarXPLOR.RefreshBulkUI !== 'function' ||
+            typeof HangarXPLOR.Filter !== 'function') return;
 
         stopWatching();
         const listeners = new AbortController();
@@ -41,6 +200,18 @@ HangarXPLOR.BulkEnabled = true;
         status.setAttribute('role', 'status');
         toolbar.append(select, clear, status);
         search.after(toolbar);
+
+        mountDates(toolbar, status, button, render, listeners.signal);
+        HangarXPLOR.MountBulkLayout?.({
+            list, status, shownPledges, loading, signal: listeners.signal,
+            selectPledges(pledges, additive) {
+                if (additive) {
+                    const selected = HangarXPLOR._inventory.filter(pledge => pledge.filters?.is_selected);
+                    pledges = [...selected, ...pledges];
+                }
+                replaceSelection(pledges);
+            }
+        });
 
         function button(label, modifier) {
             const control = document.createElement('button');

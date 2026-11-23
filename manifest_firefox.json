@@ -31,6 +31,8 @@
     {
       "resources": [
         "/web_resources/HangarXPLOR.BulkUI.js",
+        "/web_resources/HangarXPLOR.BulkLayout.js",
+        "/web_resources/HangarXPLOR.BulkLayout.css",
         "/web_resources/HangarXPLOR.ReclaimBulk.html",
         "/web_resources/HangarXPLOR.GiftBulk.html",
         "/web_resources/HangarXPLOR.Bulk.css"
