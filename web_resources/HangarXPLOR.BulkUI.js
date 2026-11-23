@@ -5,127 +5,166 @@ var auto_refresh = true;
 
 HangarXPLOR.BulkEnabled = true;
 
-// Select All / Unselect All buttons
-(function() {
-    function addButtons() {
-        var $csv = $('.exportbuttoncsv');
-        if (!$csv.length) {
-            setTimeout(addButtons, 300);
-            return;
+// Select rendered pledge rows using the same flags and highlights as a normal row click.
+(function () {
+    let toolbar;
+    let stopWatching = () => {};
+
+    function updateSelection(pledge, selected) {
+        pledge.filters.is_selected = selected;
+        for (const row of pledge.querySelectorAll('.row')) {
+            row.classList.toggle('js-selected', selected);
         }
+    }
 
-        if ($csv.siblings('.shadow-button').filter(function() {
-            return $(this).text().includes('Select All') || $(this).text().includes('Unselect All');
-        }).length) return;
+    function mount() {
+        const input = document.getElementById('searchInput');
+        const search = input?.closest('.js-custom-search-wrapper');
+        const list = HangarXPLOR.$list?.[0];
+        const bulkPanel = HangarXPLOR.$bulkUI?.$inner?.[0];
+        if (!search || !list || !bulkPanel || typeof HangarXPLOR.RefreshBulkUI !== 'function') return;
 
-        function makeButton(text, fn) {
-            return $('<a class="shadow-button trans-02s trans-color" style="cursor:pointer;">' +
-                '<span class="label js-label trans-02s">' + text + '</span>' +
-                '<span class="icon trans-02s"></span>' +
-                '<span class="left-section"></span>' +
-                '<span class="right-section"></span>' +
-                '</a>').on('click', fn);
-        }
-
-        var $visible = function() { return HangarXPLOR.$list.children('li'); };
-
-        var $selectAll = makeButton('Select All Pledges', function() {
-            $visible().each(function() {
-                if (this.filters) {
-                    this.filters.is_selected = true;
-                    $('.row', this).addClass('js-selected');
-                }
-            });
-            HangarXPLOR.RefreshBulkUI();
-        });
-
-        var $unselectAll = makeButton('Unselect All Pledges', function() {
-            $visible().each(function() {
-                if (this.filters) {
-                    this.filters.is_selected = false;
-                    $('.row', this).removeClass('js-selected');
-                }
-            });
-            HangarXPLOR.RefreshBulkUI();
-        });
-
-        $csv.after($('<br>').add($('<br>')).add($selectAll).add($('<br>')).add($unselectAll));
-        $unselectAll.hide();
-
-        function updateButtonVisibility() {
-            var hasSelected = false, hasUnselected = false;
-            $visible().each(function() {
-                if (this.filters) {
-                    if (this.filters.is_selected) hasSelected = true;
-                    else hasUnselected = true;
-                }
-            });
-            $selectAll.toggle(hasUnselected);
-            $unselectAll.toggle(hasSelected);
-        }
-
-        var origRefresh = HangarXPLOR.RefreshBulkUI;
-        HangarXPLOR.RefreshBulkUI = function() {
-            origRefresh.call(this);
-            updateButtonVisibility();
+        stopWatching();
+        const listeners = new AbortController();
+        const observer = new MutationObserver(updateControls);
+        stopWatching = () => {
+            listeners.abort();
+            observer.disconnect();
         };
 
-        var origRender = HangarXPLOR.Render;
-        if (origRender) {
-            HangarXPLOR.Render = function() {
-                origRender.apply(this, arguments);
-                updateButtonVisibility();
-            };
+        toolbar = document.createElement('div');
+        toolbar.className = 'bulkxplor-selection';
+        const select = button('Select all shown', 'bulkxplor-selection__button--primary');
+        const clear = button('Clear selection');
+        const status = document.createElement('span');
+        status.className = 'bulkxplor-selection__status';
+        status.setAttribute('role', 'status');
+        toolbar.append(select, clear, status);
+        search.after(toolbar);
+
+        function button(label, modifier) {
+            const control = document.createElement('button');
+            control.type = 'button';
+            control.className = 'bulkxplor-selection__button';
+            if (modifier) control.classList.add(modifier);
+            control.textContent = label;
+            return control;
         }
-    }
 
-    setTimeout(addButtons, 500);
-})();
-
-// Shift-click range selection support
-(function() {
-    function setupShiftClick() {
-        if (!HangarXPLOR.$list) {
-            setTimeout(setupShiftClick, 100);
-            return;
+        function shownPledges() {
+            // Layout boxes include rows below the fold and exclude display:none ancestors.
+            return Array.from(list.children).filter(pledge =>
+                pledge.matches('li') && pledge.filters && !pledge.hidden &&
+                pledge.getClientRects().length && getComputedStyle(pledge).visibility === 'visible'
+            );
         }
 
-        var $listEl = HangarXPLOR.$list;
-        $listEl[0].addEventListener('click', function(e) {
-            if (!e.shiftKey) return;
+        function loading() {
+            return bulkPanel.classList.contains('loading') || bulkPanel.classList.contains('still-loading');
+        }
 
-            var li = e.target.closest('li');
-            if (!li) return;
+        function updateControls() {
+            const shown = new Set(shownPledges());
+            const selected = HangarXPLOR._inventory.filter(pledge => pledge.filters?.is_selected);
+            const offPage = selected.filter(pledge => !shown.has(pledge)).length;
+            const failed = bulkPanel.querySelector('#loadingstatus .amount')?.textContent === 'Error';
+            let message = shown.size + ' shown, ' + selected.length + ' selected';
+            if (offPage) message += ', ' + offPage + ' outside these results';
+            if (loading()) message += failed ? ' · Hangar load failed. Refresh to retry.' : ' · Loading hangar…';
+            if (status.textContent !== message) status.textContent = message;
+            select.disabled = loading() || shown.size === 0;
+            clear.disabled = selected.length === 0;
+        }
 
-            var $visible = $listEl.children('li');
-            var currentIdx = $visible.index(li);
-            if (currentIdx < 0) return;
+        function render() {
+            HangarXPLOR.Render();
+            HangarXPLOR.RefreshPager();
+        }
 
-            var startIdx = -1;
-            $visible.each(function(idx) {
-                if (this.filters && this.filters.is_selected) {
-                    startIdx = idx;
-                    return false;
-                }
-            });
-            if (startIdx === -1) startIdx = 0;
+        function syncSearch() {
+            if (input.value === HangarXPLOR._searchTerm) return;
+            HangarXPLOR._pageNo = 1;
+            render();
+        }
 
-            var min = Math.min(startIdx, currentIdx);
-            var max = Math.max(startIdx, currentIdx);
-            if (currentIdx === 0) max = $visible.length - 1;
-            var select = li.filters && !li.filters.is_selected;
-            for (var i = min; i <= max; i++) {
-                var item = $visible[i];
-                item.filters.is_selected = select;
-                $('.row', item).toggleClass('js-selected', select);
-            }
+        function refreshSelection() {
+            if (Array.from(document.querySelectorAll('.js-custom-filter')).some(
+                filter => filter.value === 'IsSelected' || filter.value === '!IsSelected'
+            )) render();
             HangarXPLOR.RefreshBulkUI();
+            updateControls();
+        }
 
-            e.stopPropagation();
-        }, true);
+        function replaceSelection(pledges) {
+            const targets = new Set(pledges);
+            for (const pledge of HangarXPLOR._inventory) {
+                if (pledge.filters) updateSelection(pledge, targets.has(pledge));
+            }
+            refreshSelection();
+        }
+
+        select.addEventListener('click', () => {
+            syncSearch();
+            const shown = shownPledges();
+            if (!loading() && shown.length) replaceSelection(shown);
+        }, { signal: listeners.signal });
+        clear.addEventListener('click', () => replaceSelection([]), { signal: listeners.signal });
+
+        // The companion listens to keyup only and uses Tab for autocomplete.
+        input.addEventListener('input', syncSearch, { signal: listeners.signal });
+        input.addEventListener('keyup', event => {
+            if (input.value === HangarXPLOR._searchTerm) event.stopImmediatePropagation();
+        }, { capture: true, signal: listeners.signal });
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Tab') event.stopImmediatePropagation();
+            if (event.key !== 'ArrowRight' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (!input.value || input.selectionStart !== input.value.length || input.selectionEnd !== input.value.length) return;
+            const suggestion = HangarXPLOR._suggestion;
+            if (!suggestion || suggestion === input.value || !suggestion.toLowerCase().includes(input.value.toLowerCase())) return;
+            event.preventDefault();
+            input.value = suggestion;
+            syncSearch();
+        }, { capture: true, signal: listeners.signal });
+
+        let anchor;
+        list.addEventListener('click', event => {
+            const pledge = event.target.closest('li');
+            if (!pledge?.filters || pledge.parentElement !== list) return;
+            const action = event.target.closest('a, button, input, select, textarea, label');
+            if (action && pledge.contains(action)) {
+                if (event.shiftKey) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                return;
+            }
+
+            const previous = anchor;
+            anchor = pledge;
+            if (!event.shiftKey || previous?.parentElement !== list) return;
+            const shown = shownPledges();
+            const start = shown.indexOf(previous);
+            const end = shown.indexOf(pledge);
+            if (start === -1 || end === -1) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            const selected = !pledge.filters.is_selected;
+            for (const row of shown.slice(Math.min(start, end), Math.max(start, end) + 1)) {
+                updateSelection(row, selected);
+            }
+            refreshSelection();
+        }, { capture: true, signal: listeners.signal });
+
+        observer.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+        observer.observe(bulkPanel, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        updateControls();
     }
 
-    setupShiftClick();
+    new MutationObserver(() => {
+        if (!toolbar?.isConnected) mount();
+    }).observe(document.body, { childList: true, subtree: true });
+    mount();
 })();
 
 
@@ -133,23 +172,24 @@ HangarXPLOR._callbacks = HangarXPLOR._callbacks || {};
 
 HangarXPLOR._callbacks.Gift = function (e) {
     e.preventDefault();
-    window.Main.closeModal();
+    var items = HangarXPLOR._giftable.slice();
+    if (!items.length) return;
 
+    window.Main.closeModal();
     var data = {
-        item_price: '$' + HangarXPLOR._selectedMelt.toLocaleString('en-US', { minimumFractionDigits: 2 }),
-        item_name: HangarXPLOR._giftable.length + ' Ships',
-        items: HangarXPLOR._giftable,
+        item_name: items.length + (items.length === 1 ? ' item' : ' items'),
+        items: items,
     };
 
-    HangarXPLOR.BulkUI.modal = new RSI.Lightbox({
+    var modal = HangarXPLOR.BulkUI.modal = new RSI.Lightbox({
         content: window.Main.renderTemplate("#tpl_gift_bulk", data),
         class_name: 'modals',
         noclose_btn: true
     });
     
-    HangarXPLOR.BulkUI.modal.holder.find(".panes").css({ left: '0px' });
+    modal.holder.find(".panes").css({ left: '0px' });
 
-    if(HangarXPLOR._selectedPackages > 0) {
+    if (items.some(pledge => pledge.filters.is_package)) {
         $('#gift .panes .pane.step1').show();
         $('#gift .panes .pane.step2').hide();
     } else {
@@ -157,9 +197,9 @@ HangarXPLOR._callbacks.Gift = function (e) {
         $('#gift .panes .pane.step2').show();
     }
 
-    $(document).on('submit', 'form[name=gift-bulk]', HangarXPLOR._callbacks.GiftConfirm);
+    modal.holder.find('form[name=gift-bulk]').on('submit', { items, modal }, HangarXPLOR._callbacks.GiftConfirm);
 
-    HangarXPLOR.BulkUI.modal.fadeIn(300);
+    modal.fadeIn(300);
 }
 
 HangarXPLOR._callbacks.GiftConfirm = function (e) {
@@ -168,7 +208,10 @@ HangarXPLOR._callbacks.GiftConfirm = function (e) {
     //return;
 
      e.preventDefault();
-     var totalCallbacks = HangarXPLOR._selected.length;
+     if (!e.data || e.data.started) return;
+     e.data.started = true;
+     var { items, modal } = e.data;
+     var totalCallbacks = items.length;
      var totalSuccess = 0;
      var totalError = 0;
      //var gifted = '';
@@ -191,16 +234,16 @@ HangarXPLOR._callbacks.GiftConfirm = function (e) {
      giftNext();
 
      function giftNext() {
-        var pledge = HangarXPLOR._selected[totalCallbacks - 1];
+        var pledge = items[totalCallbacks - 1];
 
         try {
             $.ajax({
                 url: '/api/account/giftPledge',
                 method: 'POST',
                 data: {
-                    current_password: $('input[name=current_password]', HangarXPLOR.BulkUI.modal.holder).val(),
-                    email: $('input[name=gift_email]', HangarXPLOR.BulkUI.modal.holder).val(),
-                    name: $('input[name=gift_name]', HangarXPLOR.BulkUI.modal.holder).val(),
+                    current_password: $('input[name=current_password]', modal.holder).val(),
+                    email: $('input[name=gift_email]', modal.holder).val(),
+                    name: $('input[name=gift_name]', modal.holder).val(),
                     pledge_id: pledge.pledge_id
                 },
                 headers: { 'X-Rsi-Token': $.cookie('Rsi-Token') },
@@ -315,11 +358,7 @@ HangarXPLOR._callbacks.GiftConfirm = function (e) {
                         $('#gift .js-error-message').hide();
                     }
     
-                    HangarXPLOR.BulkUI.modal.resizeCurrent();
-                }
-            }).fail(function (data) {
-                if (--totalCallbacks > 0) {
-                    setTimeout(function () { giftNext(); }, 3000);
+                    modal.resizeCurrent();
                 }
             });
         } catch (e) {
@@ -346,23 +385,26 @@ function confirm_alert(type) {
 }
 HangarXPLOR._callbacks.Melt = function (e) {
     e.preventDefault();
-    window.Main.closeModal();
+    var items = HangarXPLOR._meltable.slice();
+    if (!items.length) return;
 
+    window.Main.closeModal();
     var data = {
-        item_price: '$' + HangarXPLOR._selectedMelt.toLocaleString('en-US', { minimumFractionDigits: 2 }),
-        item_name: HangarXPLOR._meltable.length + ' Ships',
-        items: HangarXPLOR._meltable,
+        item_price: '$' + items.reduce((total, pledge) => total + pledge.melt_value, 0)
+            .toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        item_name: items.length + (items.length === 1 ? ' item' : ' items'),
+        items: items,
     };
 
-    HangarXPLOR.BulkUI.modal = new RSI.Lightbox({
+    var modal = HangarXPLOR.BulkUI.modal = new RSI.Lightbox({
         content: window.Main.renderTemplate("#tpl_reclaim_bulk", data),
         class_name: 'modals',
         noclose_btn: true
     });
 
-    HangarXPLOR.BulkUI.modal.holder.find(".panes").css({ left: '0px' });
+    modal.holder.find(".panes").css({ left: '0px' });
 
-    if(HangarXPLOR._selectedPackages > 0) {
+    if (items.some(pledge => pledge.filters.is_package)) {
         $('#reclaim .panes .pane.step1').show();
         $('#reclaim .panes .pane.step2').hide();
     } else {
@@ -371,14 +413,17 @@ HangarXPLOR._callbacks.Melt = function (e) {
     }
 
 
-    $(document).on('submit', 'form[name=reclaim-bulk]', HangarXPLOR._callbacks.MeltConfirm);
+    modal.holder.find('form[name=reclaim-bulk]').on('submit', { items, modal }, HangarXPLOR._callbacks.MeltConfirm);
 
-    HangarXPLOR.BulkUI.modal.fadeIn(300);
+    modal.fadeIn(300);
 }
 
 HangarXPLOR._callbacks.MeltConfirm = function (e) {
     e.preventDefault();
-    var totalCallbacks = HangarXPLOR._selected.length;
+    if (!e.data || e.data.started) return;
+    e.data.started = true;
+    var { items, modal } = e.data;
+    var totalCallbacks = items.length;
     var totalSuccess = 0;
     var totalError = 0;
     var totalMelt = 0;
@@ -403,14 +448,14 @@ HangarXPLOR._callbacks.MeltConfirm = function (e) {
     meltNext();
 
     function meltNext() {
-        var pledge = HangarXPLOR._selected[totalCallbacks - 1];
+        var pledge = items[totalCallbacks - 1];
         
         try {
             $.ajax({
                 url: '/api/account/reclaimPledge',
                 method: 'POST',
                 data: {
-                    current_password: $('input[name=current_password]', HangarXPLOR.BulkUI.modal.holder).val(),
+                    current_password: $('input[name=current_password]', modal.holder).val(),
                     pledge_id: pledge.pledge_id
                 },
                 headers: { 'X-Rsi-Token': $.cookie('Rsi-Token') },
@@ -525,11 +570,7 @@ HangarXPLOR._callbacks.MeltConfirm = function (e) {
                         $('#reclaim .js-error-message').hide();
                     }
 
-                    HangarXPLOR.BulkUI.modal.resizeCurrent();
-                }
-            }).fail(function (data) {
-                if (--totalCallbacks > 0) {
-                    setTimeout(function () { meltNext(); }, 3000);
+                    modal.resizeCurrent();
                 }
             });
         } catch (e) {

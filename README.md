@@ -14,6 +14,12 @@ Current features include:
 
 This plugin will only work if [HangarXPLOR](https://github.com/Dwayde/StarCitizen-HangarXPLOR) is already installed.
 
+For this fork in Chrome or Edge, disable the store version of Bulk XPLORer and keep the base Hangar XPLORer enabled. Open the browser's Extensions page and use **Load unpacked** to select this folder.
+
+## Select filtered pledges
+
+Use the hangar search and filters to narrow the list, then choose **Select all shown**. It replaces the selection with the pledges on the current results page, including rows below the fold. Set the page size to **Display All** to select every match at once. **Clear selection** clears selections across all pages. Press Tab from Search to reach the selection controls, or Right Arrow at the end of the query to accept a suggestion. Review the selected pledges before choosing a bulk action.
+
 # Browser Support 
 
 * [Google Chrome Extension]
@@ -31,7 +37,7 @@ This plugin will only work if [HangarXPLOR](https://github.com/Dwayde/StarCitize
 * UI and design fixes (Melting window, melting results)
 * Fully functional bulk gifting with UI
 * Multiple select using Shift-Click
-* Select/Unselect all button
+* Select all shown and clear selection under the hangar search
   
 # Support
 
