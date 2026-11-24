@@ -204,10 +204,11 @@ HangarXPLOR.BulkEnabled = true;
         mountDates(toolbar, status, button, render, listeners.signal);
         HangarXPLOR.MountBulkLayout?.({
             list, status, shownPledges, loading, signal: listeners.signal,
-            selectPledges(pledges, additive) {
-                if (additive) {
-                    const selected = HangarXPLOR._inventory.filter(pledge => pledge.filters?.is_selected);
-                    pledges = [...selected, ...pledges];
+            selectPledges(pledges, mode) {
+                if (mode === 'add' || mode === 'toggle') {
+                    for (const pledge of pledges) updateSelection(pledge, mode === 'add' || !pledge.filters.is_selected);
+                    refreshSelection();
+                    return;
                 }
                 replaceSelection(pledges);
             }

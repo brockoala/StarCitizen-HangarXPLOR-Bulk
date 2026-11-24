@@ -22,7 +22,7 @@ Use the hangar search and filters to narrow the list, then choose **Select all s
 
 Open **Date range** under Search to filter by the pledge's **Created** date. Set either or both bounds and choose **Apply dates**. Both endpoints are included, and the range combines with Search and the other hangar filters. Use **Clear dates** to remove it.
 
-Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. Hold Ctrl (Command on macOS) while dragging to add to the selection, or press Esc to cancel the drag.
+Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. The keys held when you release choose the mode: Ctrl (Command on macOS) toggles each touched card and takes priority, and Shift adds them. Press Esc to cancel the drag.
 
 # Browser Support 
 

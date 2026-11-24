@@ -5,7 +5,7 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
     const layout = document.createElement('select');
     layout.className = 'bulkxplor-layout__control';
     layout.setAttribute('aria-label', 'Layout');
-    layout.title = 'Drag across pledge cards to select them. Hold Ctrl or Command to add to the selection.';
+    layout.title = 'Drag across pledge cards to replace the selection. On release, Ctrl or Command toggles and takes priority; Shift adds.';
     for (const [value, label] of [['list', 'List'], ['compact', 'Compact list'], ['grid', 'Compact grid']]) {
         layout.add(new Option(label, value));
     }
@@ -83,7 +83,6 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
             y: event.clientY,
             pageX: event.pageX,
             pageY: event.pageY,
-            additive: event.ctrlKey || event.metaKey,
             active: false
         };
     }
@@ -114,13 +113,13 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
         drag.x = event.clientX;
         drag.y = event.clientY;
         const { left, top, right, bottom } = box();
-        const additive = drag.additive;
+        const mode = event.ctrlKey || event.metaKey ? 'toggle' : event.shiftKey ? 'add' : 'replace';
         const pledges = shownPledges().filter(pledge => {
             const rect = pledge.getBoundingClientRect();
             return rect.right > left && rect.left < right && rect.bottom > top && rect.top < bottom;
         });
         finish();
-        if (pledges.length) selectPledges(pledges, additive);
+        if (pledges.length) selectPledges(pledges, mode);
     }
 
     // A real new pointer press re-enables ordinary clicks after a finished or cancelled drag.
