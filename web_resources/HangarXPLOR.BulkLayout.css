@@ -50,7 +50,7 @@
 
 #billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .wrapper-col {
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(0, max-content);
+  grid-template-columns: min(172px, 54%) minmax(0, 1fr);
   column-gap: clamp(6px, 2vw, 18px);
   min-inline-size: 0;
   margin: 0;
@@ -77,6 +77,30 @@
   text-overflow: ellipsis;
 }
 
+/* Keep the Upgrade log button out of the title's line-clamped layout. */
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .title-col:has(h3 .shadow-button.upgrade) {
+  position: relative;
+  padding-inline-end: 32px;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .title-col h3:has(.shadow-button.upgrade) {
+  position: static;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .title-col h3 .shadow-button.upgrade {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  overflow: hidden;
+  min-inline-size: 19px;
+  margin: 0;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .title-col h3 .shadow-button.upgrade > .icon {
+  inset-inline-start: 2px;
+}
+
 #billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) :is(.availability, .items-col) {
   display: none;
 }
@@ -100,6 +124,14 @@
   margin-inline-end: 0.3em;
   font-size: inherit;
   line-height: inherit;
+}
+
+#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .wrapper-col > .date-col {
+  grid-area: 2 / 1;
+}
+
+#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .wrapper-col > .melt-col {
+  grid-column: 2;
 }
 
 #billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .js-expand-arrow {
