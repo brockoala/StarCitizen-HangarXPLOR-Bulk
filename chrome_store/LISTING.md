@@ -11,7 +11,7 @@ Hangar Selection Tools helps you sort through a large Star Citizen web hangar. I
 
 - Filter by the pledge’s Created date. Use a start date, an end date, or both, alongside the existing search and filters.
 - Choose **Select all shown** to select every result on the current page, including pledges below the fold. Choose **Display All** in Hangar XPLORer first to include matches across pages.
-- Drag a box over pledge cards to select them. Hold Ctrl or Command while dragging to add items to the current selection. Shift-click to select a range.
+- Drag a box over pledge cards to replace the selection. Hold Shift while dragging to add to the current selection. Hold Ctrl or Command while dragging to toggle each pledge inside the box on or off. Shift-click to select a range.
 - Switch between List, Compact list, and Compact grid. Compact list fits pledge details into two lines, while Compact grid lets you box-select several cards at once.
 
 Selection and filtering run locally in your browser. This edition has no bulk melt or gift actions. Use one edition of Bulk XPLORer or Hangar Selection Tools per browser profile.
