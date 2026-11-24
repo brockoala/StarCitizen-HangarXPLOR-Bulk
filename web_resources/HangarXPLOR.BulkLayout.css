@@ -293,6 +293,29 @@
   container: bulkxplor-compact-list / inline-size;
 }
 
+#billing .js-inventory.bulkxplor-layout--compact > li:has(> .row:not(.active)) {
+  margin-block-end: 2px;
+}
+
+#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) {
+  padding: 2px 8px;
+}
+
+#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .basic-infos {
+  grid-template-columns: 38px minmax(0, 1fr);
+  column-gap: 8px;
+}
+
+#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .item-image-wrapper {
+  inline-size: 38px;
+  block-size: 38px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
 #billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .wrapper-col {
   grid-template-columns: min(172px, 46%) minmax(0, 1fr);
   align-items: baseline;
@@ -383,9 +406,13 @@
   display: block;
   inset-inline: 0;
   inset-block-end: 0;
-  block-size: 3px;
+  block-size: 2px;
   background: rgb(147 193 211 / 17%);
   pointer-events: none;
+}
+
+#billing .js-inventory.bulkxplor-layout--compact.bulkxplor-values-visible > li > .row:not(.active) > .bulkxplor-value-meter {
+  background: rgb(147 193 211 / 9%);
 }
 
 .bulkxplor-value-meter::before {
