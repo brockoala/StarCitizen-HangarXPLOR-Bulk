@@ -3,9 +3,20 @@ var HangarXPLOR = HangarXPLOR || {};
 function mountBulkDock(list, signal) {
     const panel = HangarXPLOR.$bulkUI?.[0];
     if (!panel?.classList.contains('js-bulk-ui') || !panel.parentNode) return;
-    const home = document.createComment('Hangar summary');
-    panel.before(home);
     panel.classList.add('bulkxplor-dock');
+
+    const clearance = document.createElement('div');
+    clearance.className = 'bulkxplor-dock-clearance';
+    clearance.setAttribute('aria-hidden', 'true');
+    clearance.hidden = true;
+    list.after(clearance);
+
+    const shortcuts = document.createElement('details');
+    shortcuts.className = 'bulkxplor-dock-shortcuts';
+    const summary = document.createElement('summary');
+    const activeMode = document.createElement('span');
+    activeMode.className = 'bulkxplor-dock-mode';
+    summary.append('Shortcuts ', activeMode);
     const hints = document.createElement('div');
     hints.className = 'bulkxplor-dock-hints';
     hints.setAttribute('role', 'group');
@@ -24,38 +35,38 @@ function mountBulkDock(list, signal) {
         row.append(key, detail);
         hints.append(row);
     }
-    (panel.querySelector(':scope > .inner') || panel).append(hints);
+    shortcuts.append(summary, hints);
+    (panel.querySelector(':scope > .inner') || panel).append(shortcuts);
 
     function fit() {
         if (!list.isConnected || !panel.isConnected) return;
         const available = Math.floor(list.getBoundingClientRect().left) - 10;
-        const inline = available < 150;
-        panel.classList.toggle('bulkxplor-dock--inline', inline);
-        if (inline) {
-            if (panel.nextElementSibling !== list) list.before(panel);
-        } else {
-            panel.style.setProperty('--bulkxplor-dock-width', Math.min(available, 184) + 'px');
-            if (panel.previousSibling !== home) home.after(panel);
-        }
+        const bottom = available < 150;
+        panel.classList.toggle('bulkxplor-dock--bottom', bottom);
+        if (!bottom) panel.style.setProperty('--bulkxplor-dock-width', Math.min(available, 184) + 'px');
+        const height = panel.offsetHeight;
+        clearance.hidden = !bottom || height === 0;
+        // Leave room to scroll the last pledge above the bottom dock.
+        if (!clearance.hidden) clearance.style.blockSize = (height + 20) + 'px';
     }
 
     const observer = new ResizeObserver(fit);
     observer.observe(list);
+    observer.observe(panel);
     window.addEventListener('resize', fit, { signal });
     signal.addEventListener('abort', () => {
         observer.disconnect();
-        if (home.isConnected && panel.isConnected) home.after(panel);
-        home.remove();
-        hints.remove();
-        panel.classList.remove('bulkxplor-dock', 'bulkxplor-dock--inline');
+        clearance.remove();
+        shortcuts.remove();
+        panel.classList.remove('bulkxplor-dock', 'bulkxplor-dock--bottom');
         panel.style.removeProperty('--bulkxplor-dock-width');
     }, { once: true });
     fit();
-    return hints;
+    return { hints, activeMode };
 }
 
 HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPledges, loading, signal }) {
-    const dockHints = mountBulkDock(list, signal);
+    const dock = mountBulkDock(list, signal);
     const storageKey = 'bulkxplor.layout';
     const layout = document.createElement('select');
     layout.className = 'bulkxplor-layout__control';
@@ -109,7 +120,10 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
     }
 
     function updateModifierHint() {
-        if (dockHints && dockHints.dataset.mode !== mode) dockHints.dataset.mode = mode;
+        if (dock && dock.hints.dataset.mode !== mode) {
+            dock.hints.dataset.mode = mode;
+            dock.activeMode.textContent = { add: 'Add', toggle: 'Toggle' }[mode] || '';
+        }
         const visible = mode !== 'replace' && Boolean(pointer) && (
             Boolean(drag?.active) || list.contains(document.elementFromPoint(pointer.x, pointer.y))
         );
