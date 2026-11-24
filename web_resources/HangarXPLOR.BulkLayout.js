@@ -65,7 +65,7 @@ function mountBulkDock(list, signal) {
     return { hints, activeMode };
 }
 
-HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPledges, loading, signal }) {
+HangarXPLOR.MountBulkLayout = function ({ list, controls, shownPledges, selectPledges, loading, signal }) {
     const dock = mountBulkDock(list, signal);
     const storageKey = 'bulkxplor.layout';
     const layout = document.createElement('select');
@@ -88,7 +88,7 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
     }
 
     applyLayout();
-    status.before(layout);
+    controls.append(layout);
     layout.addEventListener('change', () => {
         applyLayout();
         try {

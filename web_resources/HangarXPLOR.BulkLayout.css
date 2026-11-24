@@ -10,7 +10,7 @@
   box-sizing: border-box;
   max-block-size: 78vh;
   overflow: auto;
-  padding: 10px 12px;
+  padding: 8px 10px 6px;
 }
 
 #billing .js-bulk-ui.bulkxplor-dock .value {
@@ -32,24 +32,59 @@
 #billing .js-bulk-ui.bulkxplor-dock > .inner:not(.loading) > .actions:not(:empty) {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  /* The native button caps extend 10px beyond each side of the link. */
-  gap: 5px 24px;
-  margin-block-start: 6px;
-  padding-inline: 10px;
+  align-items: stretch;
+  gap: 4px;
+  margin-block-start: 4px;
 }
 
-#billing .js-bulk-ui.bulkxplor-dock .actions a {
+#billing .js-bulk-ui.bulkxplor-dock .actions a.shadow-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   max-inline-size: 100%;
+  height: auto;
+  min-block-size: 27px;
   margin: 0;
+  padding: 3px 9px;
+  border: 1px solid #274855;
+  border-radius: 3px;
+  background: #10222d;
+  color: #c1ebf7;
+  font: 500 11px/1.25 system-ui, sans-serif;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock .actions a.shadow-button[hidden],
+#billing .js-bulk-ui.bulkxplor-dock .actions .shadow-button > :is(.left-section, .right-section, .icon) {
+  display: none;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock .actions .shadow-button > .label {
+  color: inherit;
+  font: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock .actions .shadow-button.rm {
+  color: #ffb1a5;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock .actions .shadow-button:hover {
+  border-color: #638e9f;
+  background: #16323f;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock .actions .shadow-button:focus-visible {
+  outline: 2px solid #79deef;
+  outline-offset: 1px;
 }
 
 #billing .js-bulk-ui.bulkxplor-dock--bottom {
   top: auto !important;
   bottom: 10px;
   left: 10px;
-  inline-size: min(340px, calc(100% - 20px));
+  inline-size: min(252px, calc(100% - 20px));
 }
 
 #billing .js-bulk-ui.bulkxplor-dock--bottom > .inner {
@@ -61,7 +96,7 @@
 }
 
 #billing .bulkxplor-dock-shortcuts {
-  margin-block-start: 8px;
+  margin-block-start: 5px;
   padding-block-start: 3px;
   border-block-start: 1px solid #294b59;
   color: #aec9d6;
@@ -369,11 +404,11 @@
   box-sizing: border-box;
   min-inline-size: 0;
   max-inline-size: 100%;
-  min-block-size: 24px;
+  min-block-size: 26px;
   margin: 0;
-  padding: 2px 4px 2px 7px;
+  padding: 2px 5px 2px 7px;
   border: 1px solid #21485b;
-  border-radius: 0;
+  border-radius: 3px;
   background: #081620;
   color: #d6f8ff;
   font: inherit;
@@ -406,13 +441,12 @@
   display: block;
   inset-inline: 0;
   inset-block-end: 0;
-  block-size: 2px;
-  background: rgb(147 193 211 / 17%);
+  block-size: 1px;
   pointer-events: none;
 }
 
 #billing .js-inventory.bulkxplor-layout--compact.bulkxplor-values-visible > li > .row:not(.active) > .bulkxplor-value-meter {
-  background: rgb(147 193 211 / 9%);
+  inset-inline: 54px 40px;
 }
 
 .bulkxplor-value-meter::before {
@@ -421,12 +455,14 @@
   block-size: 100%;
   inline-size: calc(var(--bulkxplor-value-ratio, 0) * 100%);
   background: var(--bulkxplor-value-color);
+  opacity: 0.7;
 }
 
 @media (forced-colors: active) {
   .bulkxplor-value-meter::before {
     forced-color-adjust: none;
     background: Highlight;
+    opacity: 1;
   }
 }
 

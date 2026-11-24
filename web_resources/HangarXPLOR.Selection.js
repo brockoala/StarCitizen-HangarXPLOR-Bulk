@@ -184,7 +184,7 @@ var HangarXPLOR = HangarXPLOR || {};
         HangarXPLOR.Filter = rangeFilterHook;
     }
 
-    function mountRange(range, toolbar, status, button, onApply, signal) {
+    function mountRange(range, toolbar, controls, button, onApply, signal) {
         const toggle = button(range.name, 'bulkxplor-date__toggle');
         toggle.title = range.hint;
         const panel = document.createElement('div');
@@ -233,7 +233,7 @@ var HangarXPLOR = HangarXPLOR || {};
         actions.className = 'bulkxplor-date__actions';
         actions.append(apply, clear);
         panel.append(actions, message);
-        status.before(toggle);
+        controls.append(toggle);
         toolbar.append(panel);
 
         function updateToggle() {
@@ -345,6 +345,16 @@ var HangarXPLOR = HangarXPLOR || {};
 
         toolbar = document.createElement('div');
         toolbar.className = 'bulkxplor-selection';
+        const controls = document.createElement('div');
+        controls.className = 'bulkxplor-selection__controls';
+        const settings = document.createElement('div');
+        settings.className = 'bulkxplor-selection__settings';
+        const selectionActions = controlGroup('actions', 'Selection actions');
+        const filters = controlGroup('filters', 'Range filters');
+        const view = controlGroup('view', 'Display options');
+        const bars = document.createElement('div');
+        bars.className = 'bulkxplor-selection__bar-controls';
+
         const select = button('Select all shown', 'bulkxplor-selection__button--primary');
         const clear = button('Clear selection');
         const exportSelected = button('Export selected');
@@ -355,13 +365,16 @@ var HangarXPLOR = HangarXPLOR || {};
         status.className = 'bulkxplor-selection__status';
         status.title = 'Undo selection with Ctrl+Z. Redo with Ctrl+Shift+Z or Ctrl+Y. Use Command on macOS.';
         status.setAttribute('role', 'status');
-        toolbar.append(select, clear, exportSelected, status);
+        selectionActions.append(select, clear, exportSelected);
+        settings.append(filters, view);
+        controls.append(selectionActions, settings, status);
+        toolbar.append(controls);
         search.after(toolbar);
 
         connectRangeFilters();
-        for (const range of ranges) mountRange(range, toolbar, status, button, applyFilters, listeners.signal);
+        for (const range of ranges) mountRange(range, toolbar, filters, button, applyFilters, listeners.signal);
         HangarXPLOR.MountBulkLayout?.({
-            list, status, shownPledges, loading, signal: listeners.signal,
+            list, controls: view, shownPledges, loading, signal: listeners.signal,
             selectPledges(pledges, mode) {
                 if (mode === 'add' || mode === 'toggle') {
                     for (const pledge of pledges) updateSelection(pledge, mode === 'add' || !pledge.filters.is_selected);
@@ -371,8 +384,9 @@ var HangarXPLOR = HangarXPLOR || {};
                 replaceSelection(pledges);
             }
         });
-        status.before(valueBars);
-        mountRange(valueScale, toolbar, status, button, applyValueScale, listeners.signal);
+        view.append(bars);
+        bars.append(valueBars);
+        mountRange(valueScale, toolbar, bars, button, applyValueScale, listeners.signal);
         updateValueBarsVisibility();
         valueBars.addEventListener('click', () => {
             showValueBars = !showValueBars;
@@ -403,6 +417,14 @@ var HangarXPLOR = HangarXPLOR || {};
                 // The scale still applies for this hangar tab.
             }
             updateControls();
+        }
+
+        function controlGroup(type, label) {
+            const group = document.createElement('div');
+            group.className = 'bulkxplor-selection__group bulkxplor-selection__group--' + type;
+            group.setAttribute('role', 'group');
+            group.setAttribute('aria-label', label);
+            return group;
         }
 
         function button(label, modifier) {
