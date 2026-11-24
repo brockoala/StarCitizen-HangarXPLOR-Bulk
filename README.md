@@ -28,6 +28,8 @@ Turn on **Value bars** to compare Melt Values within the current results page. T
 
 Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. The keys held when you release choose the mode: Ctrl (Command on macOS) toggles each touched card and takes priority, and Shift adds them. Press Esc to cancel the drag.
 
+Press **Ctrl+Z** to undo a selection change or **Ctrl+Shift+Z** or **Ctrl+Y** to redo it. Use Command on macOS. History stays in the current hangar tab, and editable fields keep their own shortcuts.
+
 # Browser Support 
 
 * [Google Chrome Extension]

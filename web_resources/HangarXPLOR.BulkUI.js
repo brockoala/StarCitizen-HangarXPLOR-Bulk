@@ -274,6 +274,9 @@ HangarXPLOR.BulkEnabled = true;
         stopWatching();
         const listeners = new AbortController();
         const observer = new MutationObserver(updateControls);
+        const undoHistory = [];
+        const redoHistory = [];
+        let lastSelection;
         stopWatching = () => {
             listeners.abort();
             observer.disconnect();
@@ -287,6 +290,7 @@ HangarXPLOR.BulkEnabled = true;
         valueBars.title = 'Compare Melt Value with the highest value on this results page';
         const status = document.createElement('span');
         status.className = 'bulkxplor-selection__status';
+        status.title = 'Undo selection with Ctrl+Z. Redo with Ctrl+Shift+Z or Ctrl+Y. Use Command on macOS.';
         status.setAttribute('role', 'status');
         toolbar.append(select, clear, status);
         search.after(toolbar);
@@ -343,10 +347,45 @@ HangarXPLOR.BulkEnabled = true;
             return bulkPanel.classList.contains('loading') || bulkPanel.classList.contains('still-loading');
         }
 
+        function selectedPledges() {
+            return HangarXPLOR._inventory.filter(pledge => pledge.filters?.is_selected);
+        }
+
+        function sameSelection(pledges, snapshot) {
+            return pledges.length === snapshot.size && pledges.every(pledge => snapshot.has(pledge));
+        }
+
+        function rememberSelection(selected) {
+            if (lastSelection && sameSelection(selected, lastSelection)) return;
+            if (lastSelection) {
+                undoHistory.push(lastSelection);
+                if (undoHistory.length > 40) undoHistory.shift();
+                redoHistory.length = 0;
+            }
+            lastSelection = new Set(selected);
+        }
+
+        function stepSelectionHistory(backward) {
+            rememberSelection(selectedPledges());
+            const from = backward ? undoHistory : redoHistory;
+            const to = backward ? redoHistory : undoHistory;
+            while (from.length) {
+                const snapshot = from.pop();
+                const available = HangarXPLOR._inventory.filter(pledge => pledge.filters && snapshot.has(pledge));
+                if (sameSelection(available, lastSelection)) continue;
+                to.push(lastSelection);
+                lastSelection = new Set(available);
+                replaceSelection(lastSelection);
+                return true;
+            }
+            return false;
+        }
+
         function updateControls() {
             const shown = new Set(shownPledges());
             updateValueMeters(shown);
-            const selected = HangarXPLOR._inventory.filter(pledge => pledge.filters?.is_selected);
+            const selected = selectedPledges();
+            rememberSelection(selected);
             const offPage = selected.filter(pledge => !shown.has(pledge)).length;
             const failed = bulkPanel.querySelector('#loadingstatus .amount')?.textContent === 'Error';
             let message = shown.size + ' shown, ' + selected.length + ' selected';
@@ -390,6 +429,18 @@ HangarXPLOR.BulkEnabled = true;
             if (!loading() && shown.length) replaceSelection(shown);
         }, { signal: listeners.signal });
         clear.addEventListener('click', () => replaceSelection([]), { signal: listeners.signal });
+
+        window.addEventListener('keydown', event => {
+            if (event.defaultPrevented || event.isComposing || event.altKey || (!event.ctrlKey && !event.metaKey)) return;
+            const key = event.key.toLowerCase();
+            if (key !== 'z' && (key !== 'y' || event.shiftKey)) return;
+            const target = event.composedPath()[0];
+            if (target?.isContentEditable || target?.closest?.('input, textarea, select, [role="textbox"], .modals, [role="dialog"]')) return;
+            if (loading() || document.documentElement.classList.contains('bulkxplor-layout--dragging')) return;
+            const dialogs = document.querySelectorAll('dialog[open], [role="dialog"][aria-modal="true"], .modals #gift, .modals #reclaim');
+            if (Array.from(dialogs).some(dialog => dialog.getClientRects().length && getComputedStyle(dialog).visibility === 'visible')) return;
+            if (stepSelectionHistory(key === 'z' && !event.shiftKey)) event.preventDefault();
+        }, { signal: listeners.signal });
 
         // The companion listens to keyup only and uses Tab for autocomplete.
         input.addEventListener('input', syncSearch, { signal: listeners.signal });
