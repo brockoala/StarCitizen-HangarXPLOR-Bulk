@@ -3,7 +3,7 @@
   "name": "Hangar Selection Tools",
   "short_name": "Hangar Tools",
   "description": "Filter, lay out, and select Star Citizen hangar pledges. Requires the separate Hangar XPLORer extension.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minimum_chrome_version": "120",
   "author": "Peter Dolkens (original), Dwayde Wade (upstream mod), brockoala (this edition)",
   "icons": {

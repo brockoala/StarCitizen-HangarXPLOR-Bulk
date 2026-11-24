@@ -28,6 +28,8 @@ Turn on **Value bars** to compare Melt Values within the current results page. T
 
 Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. Hold Shift to add them or Ctrl (Command on macOS) to toggle each card on or off. Press Esc to cancel the drag.
 
+Press **Ctrl+Z** to undo a selection change or **Ctrl+Shift+Z** or **Ctrl+Y** to redo it. Use Command on macOS. History stays in the current hangar tab, and editable fields keep their own shortcuts.
+
 ## Hangar Selection Tools for Chrome
 
 The Chrome Web Store edition is a selection-only companion to [Star Citizen Hangar XPLORer](https://chromewebstore.google.com/detail/star-citizen-hangar-xplor/bhkgemjdepodofcnmekdobmmbifemhkc). It includes the selection tools, date filter, and layouts above. Run `python chrome_store/build.py <output-directory>` to build the store ZIP. To load it locally, extract the ZIP and select the extracted folder in **Load unpacked**.
