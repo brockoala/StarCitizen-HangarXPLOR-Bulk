@@ -10,6 +10,8 @@
 Hangar Selection Tools helps you sort through a large Star Citizen web hangar. Install and enable the separate Star Citizen Hangar XPLORer extension first. Open your RSI hangar and choose **Allow on my hangar** once to see the controls under Search.
 
 - Filter by the pledge’s Created date. Use a start date, an end date, or both, alongside the existing search and filters.
+- Filter by Melt Value in USD using a minimum, a maximum, or both.
+- Turn on Value bars to compare each pledge's Melt Value with the highest value on the current results page.
 - Choose **Select all shown** to select every result on the current page, including pledges below the fold. Choose **Display All** in Hangar XPLORer first to include matches across pages.
 - Drag a box over pledge cards to replace the selection. Hold Shift while dragging to add to the current selection. Hold Ctrl or Command while dragging to toggle each pledge inside the box on or off. Shift-click to select a range.
 - Switch between List, Compact list, and Compact grid. Compact list fits pledge details into two lines, while Compact grid lets you box-select several cards at once.
@@ -26,9 +28,9 @@ Companion extension https://chromewebstore.google.com/detail/star-citizen-hangar
 
 **Privacy policy** https://github.com/brockoala/StarCitizen-HangarXPLOR-Bulk/blob/codex/chrome-web-store/chrome_store/PRIVACY.md
 
-**Single purpose** Provide date filtering, denser layouts, and multi-item selection for pledges already displayed in the user's RSI hangar by Hangar XPLORer.
+**Single purpose** Help users filter, compare, lay out, and select pledges already displayed in their RSI hangar by Hangar XPLORer.
 
-**Storage justification** Store the user's decision to enable the extension on their hangar. The display layout preference uses browser local storage. Pledge content stays in browser memory.
+**Storage justification** Store the user's decision to enable the extension on their hangar. Display preferences use browser local storage. Pledge content stays in browser memory.
 
 **Site access justification** The content script is limited to the RSI hangar route. After the user enables the extension, it reads and adjusts pledge content in the current hangar page to support filters, layouts, and selection.
 
@@ -38,6 +40,6 @@ Companion extension https://chromewebstore.google.com/detail/star-citizen-hangar
 
 ## Reviewer instructions
 
-Install Star Citizen Hangar XPLORer from the linked store listing. Test on an RSI account that has pledges and use an account you control. Open `https://robertsspaceindustries.com/account/pledges`, choose **Allow on my hangar**, then search for a pledge and try **Select all shown**. Open **Date range** and use the Created date displayed on a pledge. Compare Compact list and Compact grid and drag-select a few cards. The toolbar popup shows the credits, privacy policy, and permission reset. All test steps work without making a transaction.
+Install Star Citizen Hangar XPLORer from the linked store listing. Test on an RSI account that has pledges and use an account you control. Open `https://robertsspaceindustries.com/account/pledges`, choose **Allow on my hangar**, then search for a pledge and try **Select all shown**. Try **Date range** and **Melt value range** using the values displayed on a pledge. Toggle **Value bars** and narrow the results to check that the bars rescale. Compare Compact list and Compact grid and drag-select a few cards. The toolbar popup shows the credits, privacy policy, and permission reset. All test steps work without making a transaction.
 
 Submit the ZIP through the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole/) and add at least one 1280×800 or 640×400 screenshot of the extension in use. Use a test hangar without private account information in the screenshot.

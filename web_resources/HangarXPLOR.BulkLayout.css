@@ -50,7 +50,7 @@
 
 #billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .wrapper-col {
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(0, max-content);
+  grid-template-columns: min(172px, 54%) minmax(0, 1fr);
   column-gap: clamp(6px, 2vw, 18px);
   min-inline-size: 0;
   margin: 0;
@@ -77,6 +77,30 @@
   text-overflow: ellipsis;
 }
 
+/* Keep the Upgrade log button out of the title's line-clamped layout. */
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .title-col:has(h3 .shadow-button.upgrade) {
+  position: relative;
+  padding-inline-end: 32px;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .title-col h3:has(.shadow-button.upgrade) {
+  position: static;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .title-col h3 .shadow-button.upgrade {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  overflow: hidden;
+  min-inline-size: 19px;
+  margin: 0;
+}
+
+#billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .title-col h3 .shadow-button.upgrade > .icon {
+  inset-inline-start: 2px;
+}
+
 #billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) :is(.availability, .items-col) {
   display: none;
 }
@@ -100,6 +124,14 @@
   margin-inline-end: 0.3em;
   font-size: inherit;
   line-height: inherit;
+}
+
+#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .wrapper-col > .date-col {
+  grid-area: 2 / 1;
+}
+
+#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .wrapper-col > .melt-col {
+  grid-column: 2;
 }
 
 #billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .js-expand-arrow {
@@ -135,6 +167,45 @@
 .js-custom-controls > .js-custom-search-wrapper + .bulkxplor-selection .bulkxplor-layout__control:focus-visible {
   outline: 2px solid #79deef;
   outline-offset: 2px;
+}
+
+.js-custom-controls > .js-custom-search-wrapper + .bulkxplor-selection .bulkxplor-selection__button[aria-pressed="true"] {
+  background: #102936;
+  border-color: #43889c;
+  color: #ddf9ff;
+}
+
+.bulkxplor-value-meter {
+  display: none;
+}
+
+#billing .js-inventory.bulkxplor-values-visible > li > .row:has(> .bulkxplor-value-meter) {
+  position: relative;
+}
+
+#billing .js-inventory.bulkxplor-values-visible > li > .row > .bulkxplor-value-meter {
+  position: absolute;
+  display: block;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: rgb(147 193 211 / 17%);
+  pointer-events: none;
+}
+
+.bulkxplor-value-meter::before {
+  content: "";
+  display: block;
+  block-size: 100%;
+  inline-size: calc(var(--bulkxplor-value-ratio, 0) * 100%);
+  background: hsl(calc(var(--bulkxplor-value-ratio, 0) * 120) 72% 53%);
+}
+
+@media (forced-colors: active) {
+  .bulkxplor-value-meter::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
 }
 
 .bulkxplor-layout--dragging,
