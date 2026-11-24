@@ -131,8 +131,20 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
         if (!visible) return;
         const text = mode === 'add' ? 'Shift · Add to selection' : toggleKey + ' · Toggle selection';
         if (modifierHint.textContent !== text) modifierHint.textContent = text;
-        modifierHint.style.left = Math.max(4, Math.min(pointer.x + 12, window.innerWidth - modifierHint.offsetWidth - 4)) + 'px';
-        modifierHint.style.top = Math.max(4, Math.min(pointer.y + 18, window.innerHeight - modifierHint.offsetHeight - 4)) + 'px';
+
+        const inset = 4;
+        const { width, height } = modifierHint.getBoundingClientRect();
+        const right = root.clientWidth - width - inset;
+        let left = pointer.x - width / 2;
+        let top = pointer.y - height - 12;
+        if (top < inset) {
+            // Move alongside the pointer when there is no room above it.
+            const sideGap = 20;
+            left = pointer.x + sideGap <= right ? pointer.x + sideGap : pointer.x - width - sideGap;
+            top = pointer.y - height / 2;
+        }
+        modifierHint.style.left = Math.max(inset, Math.min(left, right)) + 'px';
+        modifierHint.style.top = Math.max(inset, Math.min(top, root.clientHeight - height - inset)) + 'px';
     }
 
     function syncModifier(event) {
