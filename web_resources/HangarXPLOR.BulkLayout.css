@@ -1,3 +1,107 @@
+#billing .js-bulk-ui.bulkxplor-dock {
+  box-sizing: border-box;
+  inline-size: var(--bulkxplor-dock-width, 184px);
+}
+
+#billing .js-bulk-ui.bulkxplor-dock > .inner {
+  padding: 10px 12px;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock .value {
+  text-align: start;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock .value .amount {
+  max-inline-size: 100%;
+  font-size: 17px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock .value :is(.label, .label-short) {
+  inline-size: auto;
+  font-size: 9px;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock > .inner:not(.loading) > .actions:not(:empty) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px 8px;
+  margin-block-start: 6px;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock .actions a {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  margin: 0;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock--inline {
+  position: static;
+  inline-size: min(100%, 360px);
+  margin-block: 8px;
+}
+
+#billing .js-bulk-ui.bulkxplor-dock--inline > .inner:not(.loading) > .actions:not(:empty) {
+  flex-flow: row wrap;
+}
+
+#billing .bulkxplor-dock-hints {
+  display: grid;
+  gap: 2px;
+  margin-block-start: 8px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid #294b59;
+  color: #aec9d6;
+  font: 11px/1.3 system-ui, sans-serif;
+}
+
+#billing .bulkxplor-dock-hints > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 3px;
+  border-radius: 3px;
+}
+
+#billing .bulkxplor-dock-hints kbd {
+  flex: none;
+  padding: 1px 4px;
+  border: 1px solid #315262;
+  border-radius: 3px;
+  background: #112630;
+  color: #d4f0fa;
+  font: 10px/1.2 ui-monospace, monospace;
+  white-space: nowrap;
+}
+
+#billing .bulkxplor-dock-hints[data-mode="add"] > [data-shortcut="add"],
+#billing .bulkxplor-dock-hints[data-mode="toggle"] > [data-shortcut="toggle"] {
+  background: #14414e;
+  color: #e2fbff;
+}
+
+#billing .bulkxplor-dock-hints[data-mode="add"] > [data-shortcut="add"] kbd,
+#billing .bulkxplor-dock-hints[data-mode="toggle"] > [data-shortcut="toggle"] kbd {
+  border-color: #71d9ef;
+}
+
+.bulkxplor-modifier-hint {
+  position: fixed;
+  z-index: 2147483647;
+  pointer-events: none;
+  max-inline-size: 180px;
+  box-sizing: border-box;
+  padding: 4px 7px;
+  border: 1px solid #508394;
+  border-radius: 4px;
+  background: #081922;
+  color: #dcfaff;
+  font: 600 11px/1.25 system-ui, sans-serif;
+  box-shadow: 0 2px 8px #0008;
+}
+
 /* Match the inset of the Search and selection controls. */
 #billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) {
   box-sizing: border-box;

@@ -24,15 +24,17 @@ Open **Date range** under Search to filter by the pledge's **Created** date. Set
 
 Open **Melt value range** to filter by the displayed **Melt Value** in USD. Enter a minimum, a maximum, or both and choose **Apply value**. The endpoints are included, and a zero bound includes pledges listed at $0.00. Use **Clear value** to remove the range.
 
-Turn on **Value bars** to compare Melt Values within the current results page. The highest value gets a full green bar. Lower values get shorter bars that shift toward red.
+Turn on **Value bars** to compare Melt Values. Open **Bar scale** to set the USD amounts at which bars start and fill up. Leave the minimum blank to start at $0.00 and the maximum blank to use the highest value shown. These saved settings only affect the bars.
 
-Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. Hold Shift to add them or Ctrl (Command on macOS) to toggle each card on or off. Press Esc to cancel the drag.
+Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. Hold Shift to add them or Ctrl (Command on macOS) to toggle each card on or off. Press Esc to cancel the drag. The hangar summary shows the selection shortcuts. Holding Shift or Ctrl highlights its mode in the summary and shows a hint beside the pointer over the list.
 
 Press **Ctrl+Z** to undo a selection change or **Ctrl+Shift+Z** or **Ctrl+Y** to redo it. Use Command on macOS. History stays in the current hangar tab, and editable fields keep their own shortcuts.
 
+Choose **Export selected** to save a CSV on your device. It writes one row per selected pledge, including off-page and currently filtered-out selections, ships and non-ships. Columns are Pledge ID, Pledge, Type, Created, and Melt Value (USD). The file is saved when you click the button and is not uploaded.
+
 ## Hangar Selection Tools for Chrome
 
-The Chrome Web Store edition is a selection-only companion to [Star Citizen Hangar XPLORer](https://chromewebstore.google.com/detail/star-citizen-hangar-xplor/bhkgemjdepodofcnmekdobmmbifemhkc). It includes the selection tools, date filter, and layouts above. Run `python chrome_store/build.py <output-directory>` to build the store ZIP. To load it locally, extract the ZIP and select the extracted folder in **Load unpacked**.
+The Chrome Web Store edition is a selection-only companion to [Star Citizen Hangar XPLORer](https://chromewebstore.google.com/detail/star-citizen-hangar-xplor/bhkgemjdepodofcnmekdobmmbifemhkc). It includes the selection tools, date filter, layouts, and **Export selected** above. Run `python chrome_store/build.py <output-directory>` to build the store ZIP. To load it locally, extract the ZIP and select the extracted folder in **Load unpacked**.
 
 [Credits](chrome_store/CREDITS.md) · [Privacy policy](chrome_store/PRIVACY.md) · [Store listing](chrome_store/LISTING.md)
 

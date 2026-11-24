@@ -41,7 +41,7 @@
         heading.id = 'hangar-selection-consent-title';
         heading.textContent = 'Enable Hangar Selection Tools';
         const disclosure = document.createElement('p');
-        disclosure.textContent = 'Allow this extension to read pledge names, dates, values, and selection state from this hangar to filter and select pledges. Processing stays in this browser. The extension sends no pledge data or search terms to a server.';
+        disclosure.textContent = 'Allow this extension to use pledge details and selection state for hangar controls and local CSV export. Processing stays in this browser. The extension sends no pledge data or search terms to a server.';
         const help = document.createElement('p');
         help.append('Requires ', link('Star Citizen Hangar XPLORer', companionUrl), '. ', link('Privacy policy', privacyUrl));
         const button = document.createElement('button');
