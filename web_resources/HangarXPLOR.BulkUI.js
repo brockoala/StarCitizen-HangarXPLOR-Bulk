@@ -150,8 +150,11 @@ HangarXPLOR.BulkEnabled = true;
             if (!row) continue;
             let meter = valueMeters.get(row);
             if (value === null) {
-                meter?.remove();
-                valueMeters.delete(row);
+                if (meter) {
+                    meter.remove();
+                    valueMeters.delete(row);
+                    row.style.removeProperty('--bulkxplor-value-ratio');
+                }
                 continue;
             }
             if (meter?.parentNode !== row) {
@@ -163,9 +166,9 @@ HangarXPLOR.BulkEnabled = true;
             }
             const fill = maximum > minimum ? Math.max(0, Math.min(1, (value - minimum) / (maximum - minimum))) : 0;
             const ratio = String(fill);
-            // The list observer also sees style changes to meters.
-            if (meter.style.getPropertyValue('--bulkxplor-value-ratio') !== ratio) {
-                meter.style.setProperty('--bulkxplor-value-ratio', ratio);
+            // Only write changed ratios because the list observer watches style changes.
+            if (row.style.getPropertyValue('--bulkxplor-value-ratio') !== ratio) {
+                row.style.setProperty('--bulkxplor-value-ratio', ratio);
             }
         }
     }

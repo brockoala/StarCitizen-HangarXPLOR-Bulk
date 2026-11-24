@@ -304,7 +304,7 @@
 #billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .wrapper-col > .melt-col {
   grid-area: 1 / 2 / span 2;
   align-self: center;
-  color: #70e8ff;
+  color: var(--bulkxplor-value-color, #70e8ff);
   font-size: clamp(14px, 3vw, 16px);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -366,6 +366,7 @@
 }
 
 #billing .js-inventory.bulkxplor-values-visible > li > .row:has(> .bulkxplor-value-meter) {
+  --bulkxplor-value-color: hsl(calc(var(--bulkxplor-value-ratio, 0) * 120) 72% 53%);
   position: relative;
 }
 
@@ -384,7 +385,8 @@
   display: block;
   block-size: 100%;
   inline-size: calc(var(--bulkxplor-value-ratio, 0) * 100%);
-  background: hsl(calc(var(--bulkxplor-value-ratio, 0) * 120) 72% 53%);
+  margin-left: auto;
+  background: var(--bulkxplor-value-color);
 }
 
 @media (forced-colors: active) {
