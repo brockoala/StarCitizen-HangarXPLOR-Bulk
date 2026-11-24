@@ -9,6 +9,14 @@ HangarXPLOR.BulkEnabled = true;
 (function () {
     let toolbar;
     let stopWatching = () => {};
+    const valueBarsKey = 'bulkxplor.valueBars';
+    const valueMeters = new WeakMap();
+    let showValueBars = false;
+    try {
+        showValueBars = localStorage.getItem(valueBarsKey) === '1';
+    } catch {
+        // Value bars are still available when site storage is blocked.
+    }
 
     const dateMonths = 'january february march april may june july august september october november december'.split(' ');
     const pledgeDates = new WeakMap();
@@ -65,6 +73,41 @@ HangarXPLOR.BulkEnabled = true;
         // The base extension converts unavailable amounts to zero. Use the displayed value when present.
         const match = pledge.pledge_cost.trim().match(/^\$?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)\s*(?:USD)?$/i);
         return match ? toCents(Number(match[1].replaceAll(',', ''))) : null;
+    }
+
+    function updateValueMeters(shown) {
+        if (!showValueBars) return;
+
+        const values = new Map();
+        let highest = 0;
+        for (const pledge of shown) {
+            const value = pledgeCents(pledge);
+            values.set(pledge, value);
+            if (value !== null) highest = Math.max(highest, value);
+        }
+
+        for (const [pledge, value] of values) {
+            const row = pledge.querySelector(':scope > .row');
+            if (!row) continue;
+            let meter = valueMeters.get(row);
+            if (value === null) {
+                meter?.remove();
+                valueMeters.delete(row);
+                continue;
+            }
+            if (meter?.parentNode !== row) {
+                meter = document.createElement('span');
+                meter.className = 'bulkxplor-value-meter';
+                meter.setAttribute('aria-hidden', 'true');
+                row.append(meter);
+                valueMeters.set(row, meter);
+            }
+            const ratio = String(highest > 0 ? value / highest : 0);
+            // The list observer also sees style changes to meters.
+            if (meter.style.getPropertyValue('--bulkxplor-value-ratio') !== ratio) {
+                meter.style.setProperty('--bulkxplor-value-ratio', ratio);
+            }
+        }
     }
 
     function connectRangeFilters() {
@@ -240,6 +283,8 @@ HangarXPLOR.BulkEnabled = true;
         toolbar.className = 'bulkxplor-selection';
         const select = button('Select all shown', 'bulkxplor-selection__button--primary');
         const clear = button('Clear selection');
+        const valueBars = button('Value bars');
+        valueBars.title = 'Compare Melt Value with the highest value on this results page';
         const status = document.createElement('span');
         status.className = 'bulkxplor-selection__status';
         status.setAttribute('role', 'status');
@@ -259,6 +304,23 @@ HangarXPLOR.BulkEnabled = true;
                 replaceSelection(pledges);
             }
         });
+        status.before(valueBars);
+        updateValueBarsVisibility();
+        valueBars.addEventListener('click', () => {
+            showValueBars = !showValueBars;
+            try {
+                localStorage.setItem(valueBarsKey, showValueBars ? '1' : '0');
+            } catch {
+                // The current hangar can still show or hide the bars.
+            }
+            updateValueBarsVisibility();
+            updateControls();
+        }, { signal: listeners.signal });
+
+        function updateValueBarsVisibility() {
+            valueBars.setAttribute('aria-pressed', String(showValueBars));
+            list.classList.toggle('bulkxplor-values-visible', showValueBars);
+        }
 
         function button(label, modifier) {
             const control = document.createElement('button');
@@ -283,6 +345,7 @@ HangarXPLOR.BulkEnabled = true;
 
         function updateControls() {
             const shown = new Set(shownPledges());
+            updateValueMeters(shown);
             const selected = HangarXPLOR._inventory.filter(pledge => pledge.filters?.is_selected);
             const offPage = selected.filter(pledge => !shown.has(pledge)).length;
             const failed = bulkPanel.querySelector('#loadingstatus .amount')?.textContent === 'Error';

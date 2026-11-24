@@ -24,6 +24,8 @@ Open **Date range** under Search to filter by the pledge's **Created** date. Set
 
 Open **Melt value range** to filter by the displayed **Melt Value** in USD. Enter a minimum, a maximum, or both and choose **Apply value**. The endpoints are included, and a zero bound includes pledges listed at $0.00. Use **Clear value** to remove the range.
 
+Turn on **Value bars** to compare Melt Values within the current results page. The highest value gets a full green bar. Lower values get shorter bars that shift toward red.
+
 Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. The keys held when you release choose the mode: Ctrl (Command on macOS) toggles each touched card and takes priority, and Shift adds them. Press Esc to cancel the drag.
 
 # Browser Support 

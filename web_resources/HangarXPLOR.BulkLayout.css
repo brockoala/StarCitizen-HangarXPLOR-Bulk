@@ -169,6 +169,45 @@
   outline-offset: 2px;
 }
 
+.js-custom-controls > .js-custom-search-wrapper + .bulkxplor-selection .bulkxplor-selection__button[aria-pressed="true"] {
+  background: #102936;
+  border-color: #43889c;
+  color: #ddf9ff;
+}
+
+.bulkxplor-value-meter {
+  display: none;
+}
+
+#billing .js-inventory.bulkxplor-values-visible > li > .row:has(> .bulkxplor-value-meter) {
+  position: relative;
+}
+
+#billing .js-inventory.bulkxplor-values-visible > li > .row > .bulkxplor-value-meter {
+  position: absolute;
+  display: block;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 3px;
+  background: rgb(147 193 211 / 17%);
+  pointer-events: none;
+}
+
+.bulkxplor-value-meter::before {
+  content: "";
+  display: block;
+  block-size: 100%;
+  inline-size: calc(var(--bulkxplor-value-ratio, 0) * 100%);
+  background: hsl(calc(var(--bulkxplor-value-ratio, 0) * 120) 72% 53%);
+}
+
+@media (forced-colors: active) {
+  .bulkxplor-value-meter::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
 .bulkxplor-layout--dragging,
 .bulkxplor-layout--dragging * {
   user-select: none !important;
