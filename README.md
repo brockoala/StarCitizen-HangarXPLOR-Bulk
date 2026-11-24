@@ -20,13 +20,15 @@ For this fork in Chrome or Edge, disable the store version of Bulk XPLORer and k
 
 Use the hangar search and filters to narrow the list, then choose **Select all shown**. It replaces the selection with the pledges on the current results page, including rows below the fold. Set the page size to **Display All** to select every match at once. **Clear selection** clears selections across all pages. Press Tab from Search to reach the selection controls, or Right Arrow at the end of the query to accept a suggestion. Review the selected pledges before choosing a bulk action.
 
+Choose **Export selected** to download a CSV with one row per selected pledge, including selections on other pages or outside the current filter. The file includes Pledge ID, Pledge, Type, Created, and Melt Value (USD).
+
 Open **Date range** under Search to filter by the pledge's **Created** date. Set either or both bounds and choose **Apply dates**. Both endpoints are included, and the range combines with Search and the other hangar filters. Use **Clear dates** to remove it.
 
 Open **Melt value range** to filter by the displayed **Melt Value** in USD. Enter a minimum, a maximum, or both and choose **Apply value**. The endpoints are included, and a zero bound includes pledges listed at $0.00. Use **Clear value** to remove the range.
 
-Turn on **Value bars** to compare Melt Values within the current results page. The highest value gets a full green bar. Lower values get shorter bars that shift toward red.
+Turn on **Value bars** to compare Melt Values. Open **Bar scale** to set the USD amounts at which bars start and fill up. Leave the minimum blank to start at $0.00 and the maximum blank to use the highest value shown. These saved settings only affect the bars.
 
-Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. The keys held when you release choose the mode: Ctrl (Command on macOS) toggles each touched card and takes priority, and Shift adds them. Press Esc to cancel the drag.
+Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. The keys held when you release choose the mode: Ctrl (Command on macOS) toggles each touched card and takes priority, and Shift adds them. Press Esc to cancel the drag. The hangar summary shows the selection shortcuts. Holding Shift or Ctrl highlights its mode in the summary and shows a hint beside the pointer over the list.
 
 Press **Ctrl+Z** to undo a selection change or **Ctrl+Shift+Z** or **Ctrl+Y** to redo it. Use Command on macOS. History stays in the current hangar tab, and editable fields keep their own shortcuts.
 

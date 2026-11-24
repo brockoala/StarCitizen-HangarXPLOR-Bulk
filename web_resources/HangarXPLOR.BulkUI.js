@@ -10,6 +10,7 @@ HangarXPLOR.BulkEnabled = true;
     let toolbar;
     let stopWatching = () => {};
     const valueBarsKey = 'bulkxplor.valueBars';
+    const valueScaleKey = 'bulkxplor.valueScale';
     const valueMeters = new WeakMap();
     let showValueBars = false;
     try {
@@ -41,6 +42,28 @@ HangarXPLOR.BulkEnabled = true;
             start: null, end: null
         }
     ];
+    const valueScale = {
+        id: 'bar-scale', name: 'Bar scale', hint: 'Set the Value bars scale without filtering pledges', type: 'number',
+        labels: ['Bar minimum (USD)', 'Bar maximum (USD)'], placeholders: ['0.00', 'Highest shown'],
+        apply: 'Apply scale', clear: 'Reset scale',
+        invalidInput: 'Enter a nonnegative USD amount with up to two decimal places.',
+        invalidOrder: 'Maximum must be greater than minimum.',
+        format: value => dollars.format(value / 100),
+        requireSpan: true, keepLabel: true, start: null, end: null
+    };
+    try {
+        const saved = JSON.parse(localStorage.getItem(valueScaleKey));
+        if (Array.isArray(saved) && saved.length === 2 && saved.every(value =>
+            value === null || (Number.isSafeInteger(value) && value >= 0))) {
+            const [start, end] = saved;
+            if (end === null || end > (start ?? 0)) {
+                valueScale.start = start;
+                valueScale.end = end;
+            }
+        }
+    } catch {
+        // Invalid or unavailable storage leaves the scale on automatic.
+    }
     let rangeFilterHook;
 
     function calendarDay(pledge) {
@@ -75,6 +98,40 @@ HangarXPLOR.BulkEnabled = true;
         return match ? toCents(Number(match[1].replaceAll(',', ''))) : null;
     }
 
+    function csvText(value) {
+        let text = String(value ?? '');
+        // Quoting alone does not stop spreadsheet apps from evaluating a text cell.
+        if (/^(?:[\u0000-\u001F\u007F]|\s*[=+\-@＝＋－＠])/.test(text)) text = "'" + text;
+        return '"' + text.replaceAll('"', '""') + '"';
+    }
+
+    function downloadSelectedCsv(pledges) {
+        if (!pledges.length) return;
+        const lines = ['Pledge ID,Pledge,Type,Created,Melt Value (USD)'];
+        for (const pledge of pledges) {
+            const id = Number.isFinite(pledge.pledge_id) ? pledge.pledge_id : pledge.querySelector('.js-pledge-id')?.value;
+            const name = pledge.pledge_name || pledge.displayName || pledge.sortName || pledge.querySelector('.title-col h3')?.textContent.trim();
+            const cents = pledgeCents(pledge);
+            const fields = [id, name, pledge.pledge_type, calendarDay(pledge)].map(csvText);
+            fields.push(cents === null ? '' : (cents / 100).toFixed(2));
+            lines.push(fields.join(','));
+        }
+
+        const file = new Blob(['\uFEFF', lines.join('\r\n'), '\r\n'], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'selected-pledges.csv';
+        link.hidden = true;
+        try {
+            document.body.append(link);
+            link.click();
+        } finally {
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+    }
+
     function updateValueMeters(shown) {
         if (!showValueBars) return;
 
@@ -85,6 +142,8 @@ HangarXPLOR.BulkEnabled = true;
             values.set(pledge, value);
             if (value !== null) highest = Math.max(highest, value);
         }
+        const minimum = valueScale.start ?? 0;
+        const maximum = valueScale.end ?? highest;
 
         for (const [pledge, value] of values) {
             const row = pledge.querySelector(':scope > .row');
@@ -102,7 +161,8 @@ HangarXPLOR.BulkEnabled = true;
                 row.append(meter);
                 valueMeters.set(row, meter);
             }
-            const ratio = String(highest > 0 ? value / highest : 0);
+            const fill = maximum > minimum ? Math.max(0, Math.min(1, (value - minimum) / (maximum - minimum))) : 0;
+            const ratio = String(fill);
             // The list observer also sees style changes to meters.
             if (meter.style.getPropertyValue('--bulkxplor-value-ratio') !== ratio) {
                 meter.style.setProperty('--bulkxplor-value-ratio', ratio);
@@ -126,7 +186,7 @@ HangarXPLOR.BulkEnabled = true;
         HangarXPLOR.Filter = rangeFilterHook;
     }
 
-    function mountRange(range, toolbar, status, button, render, signal) {
+    function mountRange(range, toolbar, status, button, onApply, signal) {
         const toggle = button(range.name, 'bulkxplor-date__toggle');
         toggle.title = range.hint;
         const panel = document.createElement('div');
@@ -136,10 +196,13 @@ HangarXPLOR.BulkEnabled = true;
         toggle.setAttribute('aria-expanded', 'false');
         toggle.setAttribute('aria-controls', panel.id);
 
-        const filter = document.createElement('input');
-        filter.type = 'hidden';
-        filter.className = 'js-custom-filter';
-        filter.value = range.filter;
+        if (range.filter) {
+            const filter = document.createElement('input');
+            filter.type = 'hidden';
+            filter.className = 'js-custom-filter';
+            filter.value = range.filter;
+            toolbar.append(filter);
+        }
 
         const message = document.createElement('p');
         message.id = 'bulkxplor-' + range.id + '-message';
@@ -147,7 +210,7 @@ HangarXPLOR.BulkEnabled = true;
         message.setAttribute('role', 'status');
         message.hidden = true;
 
-        function field(label, value) {
+        function field(label, value, placeholder) {
             const wrapper = document.createElement('label');
             wrapper.className = 'bulkxplor-date__field';
             const input = document.createElement('input');
@@ -158,13 +221,14 @@ HangarXPLOR.BulkEnabled = true;
                 input.inputMode = 'decimal';
             }
             if (value !== null) input.value = range.type === 'number' ? String(value / 100) : value;
+            if (placeholder) input.placeholder = placeholder;
             wrapper.append(label, input);
             panel.append(wrapper);
             return input;
         }
 
-        const from = field(range.labels[0], range.start);
-        const to = field(range.labels[1], range.end);
+        const from = field(range.labels[0], range.start, range.placeholders?.[0]);
+        const to = field(range.labels[1], range.end, range.placeholders?.[1]);
         const apply = button(range.apply, 'bulkxplor-selection__button--primary');
         const clear = button(range.clear);
         const actions = document.createElement('div');
@@ -172,7 +236,7 @@ HangarXPLOR.BulkEnabled = true;
         actions.append(apply, clear);
         panel.append(actions, message);
         status.before(toggle);
-        toolbar.append(filter, panel);
+        toolbar.append(panel);
 
         function updateToggle() {
             const { start, end, format } = range;
@@ -184,7 +248,7 @@ HangarXPLOR.BulkEnabled = true;
             } else if (end !== null) {
                 summary = 'Through ' + format(end);
             }
-            toggle.textContent = summary || range.name;
+            toggle.textContent = range.keepLabel ? range.name : summary || range.name;
             toggle.setAttribute('aria-label', summary ? range.name + ': ' + summary : range.name);
             toggle.dataset.active = String(Boolean(summary));
         }
@@ -217,7 +281,8 @@ HangarXPLOR.BulkEnabled = true;
                 return;
             }
             const [{ value: start }, { value: end }] = bounds;
-            if (start !== null && end !== null && start > end) {
+            const floor = range.requireSpan ? start ?? 0 : start;
+            if (floor !== null && end !== null && (floor > end || (range.requireSpan && floor === end))) {
                 setError(range.invalidOrder, to);
                 return;
             }
@@ -225,9 +290,7 @@ HangarXPLOR.BulkEnabled = true;
             range.start = start;
             range.end = end;
             updateToggle();
-            connectRangeFilters();
-            HangarXPLOR._pageNo = 1;
-            render();
+            onApply();
         }
 
         toggle.addEventListener('click', () => {
@@ -286,17 +349,19 @@ HangarXPLOR.BulkEnabled = true;
         toolbar.className = 'bulkxplor-selection';
         const select = button('Select all shown', 'bulkxplor-selection__button--primary');
         const clear = button('Clear selection');
+        const exportSelected = button('Export selected');
+        exportSelected.title = 'Download a CSV of selected pledges across all pages';
         const valueBars = button('Value bars');
-        valueBars.title = 'Compare Melt Value with the highest value on this results page';
+        valueBars.title = 'Compare Melt Values on this results page using Bar scale';
         const status = document.createElement('span');
         status.className = 'bulkxplor-selection__status';
         status.title = 'Undo selection with Ctrl+Z. Redo with Ctrl+Shift+Z or Ctrl+Y. Use Command on macOS.';
         status.setAttribute('role', 'status');
-        toolbar.append(select, clear, status);
+        toolbar.append(select, clear, exportSelected, status);
         search.after(toolbar);
 
         connectRangeFilters();
-        for (const range of ranges) mountRange(range, toolbar, status, button, render, listeners.signal);
+        for (const range of ranges) mountRange(range, toolbar, status, button, applyFilters, listeners.signal);
         HangarXPLOR.MountBulkLayout?.({
             list, status, shownPledges, loading, signal: listeners.signal,
             selectPledges(pledges, mode) {
@@ -309,6 +374,7 @@ HangarXPLOR.BulkEnabled = true;
             }
         });
         status.before(valueBars);
+        mountRange(valueScale, toolbar, status, button, applyValueScale, listeners.signal);
         updateValueBarsVisibility();
         valueBars.addEventListener('click', () => {
             showValueBars = !showValueBars;
@@ -324,6 +390,21 @@ HangarXPLOR.BulkEnabled = true;
         function updateValueBarsVisibility() {
             valueBars.setAttribute('aria-pressed', String(showValueBars));
             list.classList.toggle('bulkxplor-values-visible', showValueBars);
+        }
+
+        function applyFilters() {
+            connectRangeFilters();
+            HangarXPLOR._pageNo = 1;
+            render();
+        }
+
+        function applyValueScale() {
+            try {
+                localStorage.setItem(valueScaleKey, JSON.stringify([valueScale.start, valueScale.end]));
+            } catch {
+                // The scale still applies for this hangar tab.
+            }
+            updateControls();
         }
 
         function button(label, modifier) {
@@ -394,6 +475,7 @@ HangarXPLOR.BulkEnabled = true;
             if (status.textContent !== message) status.textContent = message;
             select.disabled = loading() || shown.size === 0;
             clear.disabled = selected.length === 0;
+            exportSelected.disabled = selected.length === 0;
         }
 
         function render() {
@@ -429,6 +511,7 @@ HangarXPLOR.BulkEnabled = true;
             if (!loading() && shown.length) replaceSelection(shown);
         }, { signal: listeners.signal });
         clear.addEventListener('click', () => replaceSelection([]), { signal: listeners.signal });
+        exportSelected.addEventListener('click', () => downloadSelectedCsv(selectedPledges()), { signal: listeners.signal });
 
         window.addEventListener('keydown', event => {
             if (event.defaultPrevented || event.isComposing || event.altKey || (!event.ctrlKey && !event.metaKey)) return;

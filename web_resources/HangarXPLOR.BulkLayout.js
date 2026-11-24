@@ -1,11 +1,66 @@
 var HangarXPLOR = HangarXPLOR || {};
 
+function mountBulkDock(list, signal) {
+    const panel = HangarXPLOR.$bulkUI?.[0];
+    if (!panel?.classList.contains('js-bulk-ui') || !panel.parentNode) return;
+    const home = document.createComment('Hangar summary');
+    panel.before(home);
+    panel.classList.add('bulkxplor-dock');
+    const hints = document.createElement('div');
+    hints.className = 'bulkxplor-dock-hints';
+    hints.setAttribute('role', 'group');
+    hints.setAttribute('aria-label', 'Selection shortcuts');
+    for (const [mode, shortcut, action] of [
+        ['replace', 'Drag', 'Replace selection'], ['add', 'Shift + drag', 'Add to selection'],
+        ['toggle', 'Ctrl + drag', 'Toggle selection'], ['undo', 'Ctrl + Z', 'Undo'], ['redo', 'Ctrl + Y', 'Redo']
+    ]) {
+        const row = document.createElement('div');
+        row.dataset.shortcut = mode;
+        if (mode === 'redo') row.title = 'Ctrl + Shift + Z also redoes selection';
+        const key = document.createElement('kbd');
+        key.textContent = shortcut;
+        const detail = document.createElement('span');
+        detail.textContent = action;
+        row.append(key, detail);
+        hints.append(row);
+    }
+    (panel.querySelector(':scope > .inner') || panel).append(hints);
+
+    function fit() {
+        if (!list.isConnected || !panel.isConnected) return;
+        const available = Math.floor(list.getBoundingClientRect().left) - 10;
+        const inline = available < 150;
+        panel.classList.toggle('bulkxplor-dock--inline', inline);
+        if (inline) {
+            if (panel.nextElementSibling !== list) list.before(panel);
+        } else {
+            panel.style.setProperty('--bulkxplor-dock-width', Math.min(available, 184) + 'px');
+            if (panel.previousSibling !== home) home.after(panel);
+        }
+    }
+
+    const observer = new ResizeObserver(fit);
+    observer.observe(list);
+    window.addEventListener('resize', fit, { signal });
+    signal.addEventListener('abort', () => {
+        observer.disconnect();
+        if (home.isConnected && panel.isConnected) home.after(panel);
+        home.remove();
+        hints.remove();
+        panel.classList.remove('bulkxplor-dock', 'bulkxplor-dock--inline');
+        panel.style.removeProperty('--bulkxplor-dock-width');
+    }, { once: true });
+    fit();
+    return hints;
+}
+
 HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPledges, loading, signal }) {
+    const dockHints = mountBulkDock(list, signal);
     const storageKey = 'bulkxplor.layout';
     const layout = document.createElement('select');
     layout.className = 'bulkxplor-layout__control';
     layout.setAttribute('aria-label', 'Layout');
-    layout.title = 'Drag across pledge cards to replace the selection. On release, Ctrl or Command toggles and takes priority; Shift adds.';
+    layout.title = 'Drag to replace the selection. Hold Shift to add, or Ctrl or Command to toggle cards on or off.';
     for (const [value, label] of [['list', 'List'], ['compact', 'Compact list'], ['grid', 'Compact grid']]) {
         layout.add(new Option(label, value));
     }
@@ -37,8 +92,42 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
     marquee.className = 'bulkxplor-layout__marquee';
     marquee.setAttribute('aria-hidden', 'true');
     marquee.hidden = true;
+    const modifierHint = document.createElement('span');
+    modifierHint.className = 'bulkxplor-modifier-hint';
+    modifierHint.setAttribute('aria-hidden', 'true');
+    modifierHint.hidden = true;
+    document.body.append(modifierHint);
     let drag;
     let suppressClick = false;
+    let pointer;
+    let mode = 'replace';
+    let toggleKey = 'Ctrl';
+
+    function selectionMode(event) {
+        if (event.ctrlKey || event.metaKey) return 'toggle';
+        return event.shiftKey ? 'add' : 'replace';
+    }
+
+    function updateModifierHint() {
+        if (dockHints && dockHints.dataset.mode !== mode) dockHints.dataset.mode = mode;
+        const visible = mode !== 'replace' && Boolean(pointer) && (
+            Boolean(drag?.active) || list.contains(document.elementFromPoint(pointer.x, pointer.y))
+        );
+        if (modifierHint.hidden === visible) modifierHint.hidden = !visible;
+        if (!visible) return;
+        const text = mode === 'add' ? 'Shift · Add to selection' : toggleKey + ' · Toggle selection';
+        if (modifierHint.textContent !== text) modifierHint.textContent = text;
+        modifierHint.style.left = Math.max(4, Math.min(pointer.x + 12, window.innerWidth - modifierHint.offsetWidth - 4)) + 'px';
+        modifierHint.style.top = Math.max(4, Math.min(pointer.y + 18, window.innerHeight - modifierHint.offsetHeight - 4)) + 'px';
+    }
+
+    function syncModifier(event) {
+        const focused = document.activeElement;
+        const editing = focused?.isContentEditable || focused?.closest('input, textarea, select, [role="textbox"], dialog, [role="dialog"], .modals');
+        mode = editing ? 'replace' : selectionMode(event);
+        toggleKey = event.metaKey && !event.ctrlKey ? 'Command' : 'Ctrl';
+        updateModifierHint();
+    }
 
     function box() {
         const startX = drag.pageX - window.scrollX;
@@ -69,6 +158,7 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
         root.classList.remove('bulkxplor-layout--dragging');
         if (list.hasPointerCapture(pointerId)) list.releasePointerCapture(pointerId);
         if (active) suppressClick = true;
+        updateModifierHint();
     }
 
     function start(event) {
@@ -88,6 +178,8 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
     }
 
     function move(event) {
+        pointer = event.pointerType === 'touch' ? undefined : { x: event.clientX, y: event.clientY };
+        syncModifier(event);
         if (drag?.pointerId !== event.pointerId) return;
         drag.x = event.clientX;
         drag.y = event.clientY;
@@ -99,6 +191,7 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
             root.classList.add('bulkxplor-layout--dragging');
             document.body.append(marquee);
             marquee.hidden = false;
+            updateModifierHint();
         }
         if (event.cancelable) event.preventDefault();
         drawBox();
@@ -113,13 +206,13 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
         drag.x = event.clientX;
         drag.y = event.clientY;
         const { left, top, right, bottom } = box();
-        const mode = event.ctrlKey || event.metaKey ? 'toggle' : event.shiftKey ? 'add' : 'replace';
         const pledges = shownPledges().filter(pledge => {
             const rect = pledge.getBoundingClientRect();
             return rect.right > left && rect.left < right && rect.bottom > top && rect.top < bottom;
         });
         finish();
-        if (pledges.length) selectPledges(pledges, mode);
+        if (!pledges.length) return;
+        selectPledges(pledges, selectionMode(event));
     }
 
     // A real new pointer press re-enables ordinary clicks after a finished or cancelled drag.
@@ -142,12 +235,31 @@ HangarXPLOR.MountBulkLayout = function ({ list, status, shownPledges, selectPled
     list.addEventListener('dragstart', event => {
         if (drag) event.preventDefault();
     }, { signal });
-    window.addEventListener('scroll', drawBox, { passive: true, signal });
-    window.addEventListener('blur', finish, { signal });
+    window.addEventListener('scroll', () => {
+        drawBox();
+        if (mode !== 'replace') updateModifierHint();
+    }, { passive: true, signal });
+    window.addEventListener('blur', () => {
+        mode = 'replace';
+        pointer = undefined;
+        finish();
+        updateModifierHint();
+    }, { signal });
+    window.addEventListener('pointerout', event => {
+        if (event.relatedTarget) return;
+        pointer = undefined;
+        updateModifierHint();
+    }, { signal });
+    window.addEventListener('keyup', syncModifier, { signal });
+    document.addEventListener('focusin', syncModifier, { signal });
     window.addEventListener('keydown', event => {
+        syncModifier(event);
         if (!drag || event.key !== 'Escape') return;
         event.preventDefault();
         finish();
     }, { signal });
-    signal.addEventListener('abort', finish, { once: true });
+    signal.addEventListener('abort', () => {
+        finish();
+        modifierHint.remove();
+    }, { once: true });
 };
