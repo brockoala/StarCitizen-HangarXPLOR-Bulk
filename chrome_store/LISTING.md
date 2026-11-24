@@ -16,7 +16,7 @@ Hangar Selection Tools helps you sort through a large Star Citizen web hangar. I
 - Drag a box over pledge cards to replace the selection. Hold Shift while dragging to add to the current selection. Hold Ctrl or Command while dragging to toggle each pledge inside the box on or off. Shift-click to select a range.
 - Undo selection changes with Ctrl+Z and redo with Ctrl+Shift+Z or Ctrl+Y. Use Command on macOS. History stays in the current hangar tab, and editable fields keep their own shortcuts.
 - Choose **Export selected** to download a CSV with one row per selected pledge, including selections on other pages or outside the current filter.
-- Switch between List, Compact list, and Compact grid. Compact list fits pledge details into two lines, while Compact grid lets you box-select several cards at once. The hangar summary shows shortcuts and highlights Shift or Ctrl while held.
+- Switch between List, Compact list, and Compact grid. Compact list fits pledge details into two lines, while Compact grid lets you box-select several cards at once. Open **Shortcuts** in the floating summary to see selection controls. Hold Shift or Ctrl to see the current mode.
 
 Selection, filtering, and CSV export run locally in your browser. This edition has no bulk melt or gift actions. Use one edition of Bulk XPLORer or Hangar Selection Tools per browser profile.
 

@@ -26,7 +26,7 @@ Open **Melt value range** to filter by the displayed **Melt Value** in USD. Ente
 
 Turn on **Value bars** to compare Melt Values. Open **Bar scale** to set the USD amounts at which bars start and fill up. Leave the minimum blank to start at $0.00 and the maximum blank to use the highest value shown. These saved settings only affect the bars.
 
-Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. Hold Shift to add them or Ctrl (Command on macOS) to toggle each card on or off. Press Esc to cancel the drag. The hangar summary shows the selection shortcuts. Holding Shift or Ctrl highlights its mode in the summary and shows a hint beside the pointer over the list.
+Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. Hold Shift to add them or Ctrl (Command on macOS) to toggle each card on or off. Press Esc to cancel the drag. Open **Shortcuts** in the floating hangar summary to see all selection shortcuts. Holding Shift or Ctrl shows the current mode in the summary and beside the pointer over the list.
 
 Press **Ctrl+Z** to undo a selection change or **Ctrl+Shift+Z** or **Ctrl+Y** to redo it. Use Command on macOS. History stays in the current hangar tab, and editable fields keep their own shortcuts.
 
