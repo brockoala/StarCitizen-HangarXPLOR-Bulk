@@ -289,12 +289,35 @@
   line-height: inherit;
 }
 
-#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .wrapper-col > .date-col {
+#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .wrapper-col {
+  grid-template-columns: minmax(0, 1fr) fit-content(52%);
+}
+
+#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .wrapper-col > .title-col {
+  grid-area: 1 / 1;
+}
+
+#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .wrapper-col > .date-col:not(.melt-col) {
   grid-area: 2 / 1;
 }
 
 #billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .wrapper-col > .melt-col {
-  grid-column: 2;
+  grid-area: 1 / 2 / span 2;
+  align-self: center;
+  color: #70e8ff;
+  font-size: clamp(14px, 3vw, 16px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  text-align: end;
+}
+
+#billing .js-inventory.bulkxplor-layout--compact > li > .row:not(.active) .melt-col > label {
+  display: block;
+  margin: 0;
+  color: #a9c5d2;
+  font-size: 10px;
+  line-height: 12px;
 }
 
 #billing .js-inventory:is(.bulkxplor-layout--compact, .bulkxplor-layout--grid) > li > .row:not(.active) .js-expand-arrow {
