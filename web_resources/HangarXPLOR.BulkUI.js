@@ -10,12 +10,30 @@ HangarXPLOR.BulkEnabled = true;
     let toolbar;
     let stopWatching = () => {};
 
-    const dateFilter = 'BulkXPLORCreatedDate';
     const dateMonths = 'january february march april may june july august september october november december'.split(' ');
     const pledgeDates = new WeakMap();
-    let fromDate = '';
-    let toDate = '';
-    let dateFilterHook;
+    const dates = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+    const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+    const ranges = [
+        {
+            id: 'date', filter: 'BulkXPLORCreatedDate', name: 'Date range',
+            hint: 'Filter by the pledge’s Created date', type: 'date',
+            labels: ['Start date', 'End date'], apply: 'Apply dates', clear: 'Clear dates',
+            invalidInput: 'Enter a valid date.', invalidOrder: 'End date must be on or after the start date.',
+            pledgeValue: calendarDay, format: value => dates.format(new Date(value + 'T00:00:00Z')),
+            start: null, end: null
+        },
+        {
+            id: 'value', filter: 'BulkXPLORMeltValue', name: 'Melt value range',
+            hint: 'Filter by the pledge’s Melt Value in USD', type: 'number',
+            labels: ['Minimum (USD)', 'Maximum (USD)'], apply: 'Apply value', clear: 'Clear value',
+            invalidInput: 'Enter a nonnegative USD amount with up to two decimal places.',
+            invalidOrder: 'Maximum must be equal to or greater than minimum.',
+            pledgeValue: pledgeCents, format: value => dollars.format(value / 100),
+            start: null, end: null
+        }
+    ];
+    let rangeFilterHook;
 
     function calendarDay(pledge) {
         if (pledgeDates.has(pledge)) return pledgeDates.get(pledge);
@@ -32,32 +50,45 @@ HangarXPLOR.BulkEnabled = true;
         }
         // UTC round-trip rejects impossible calendar dates without shifting the displayed day.
         const parsed = new Date(date + 'T00:00:00Z');
-        if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) date = '';
+        if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) date = null;
         pledgeDates.set(pledge, date);
         return date;
     }
 
-    function connectDateFilter() {
-        if (HangarXPLOR.Filter === dateFilterHook) return;
-        const original = HangarXPLOR.Filter;
-        dateFilterHook = function (pledges, filter) {
-            if (filter !== dateFilter) return original.apply(this, arguments);
-            if (!fromDate && !toDate) return pledges;
-            return pledges.filter(pledge => {
-                const date = calendarDay(pledge);
-                return date && (!fromDate || date >= fromDate) && (!toDate || date <= toDate);
-            });
-        };
-        HangarXPLOR.Filter = dateFilterHook;
+    function toCents(amount) {
+        const cents = Math.round(amount * 100);
+        return Number.isFinite(amount) && amount >= 0 && Number.isSafeInteger(cents) ? cents : null;
     }
 
-    function mountDates(toolbar, status, button, render, signal) {
-        connectDateFilter();
-        const toggle = button('Date range', 'bulkxplor-date__toggle');
-        toggle.title = 'Filter by the pledge’s Created date';
+    function pledgeCents(pledge) {
+        if (typeof pledge.pledge_cost !== 'string') return toCents(pledge.melt_value);
+        // The base extension converts unavailable amounts to zero. Use the displayed value when present.
+        const match = pledge.pledge_cost.trim().match(/^\$?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)\s*(?:USD)?$/i);
+        return match ? toCents(Number(match[1].replaceAll(',', ''))) : null;
+    }
+
+    function connectRangeFilters() {
+        if (HangarXPLOR.Filter === rangeFilterHook) return;
+        const original = HangarXPLOR.Filter;
+        rangeFilterHook = function (pledges, filter) {
+            const range = ranges.find(range => range.filter === filter);
+            if (!range) return original.apply(this, arguments);
+            const { start, end, pledgeValue } = range;
+            if (start === null && end === null) return pledges;
+            return pledges.filter(pledge => {
+                const value = pledgeValue(pledge);
+                return value !== null && (start === null || value >= start) && (end === null || value <= end);
+            });
+        };
+        HangarXPLOR.Filter = rangeFilterHook;
+    }
+
+    function mountRange(range, toolbar, status, button, render, signal) {
+        const toggle = button(range.name, 'bulkxplor-date__toggle');
+        toggle.title = range.hint;
         const panel = document.createElement('div');
         panel.className = 'bulkxplor-date__panel';
-        panel.id = 'bulkxplor-date-panel';
+        panel.id = 'bulkxplor-' + range.id + '-panel';
         panel.hidden = true;
         toggle.setAttribute('aria-expanded', 'false');
         toggle.setAttribute('aria-controls', panel.id);
@@ -65,10 +96,10 @@ HangarXPLOR.BulkEnabled = true;
         const filter = document.createElement('input');
         filter.type = 'hidden';
         filter.className = 'js-custom-filter';
-        filter.value = dateFilter;
+        filter.value = range.filter;
 
         const message = document.createElement('p');
-        message.id = 'bulkxplor-date-message';
+        message.id = 'bulkxplor-' + range.id + '-message';
         message.className = 'bulkxplor-date__message';
         message.setAttribute('role', 'status');
         message.hidden = true;
@@ -77,17 +108,22 @@ HangarXPLOR.BulkEnabled = true;
             const wrapper = document.createElement('label');
             wrapper.className = 'bulkxplor-date__field';
             const input = document.createElement('input');
-            input.type = 'date';
-            input.value = value;
+            input.type = range.type;
+            if (range.type === 'number') {
+                input.min = '0';
+                input.step = '0.01';
+                input.inputMode = 'decimal';
+            }
+            if (value !== null) input.value = range.type === 'number' ? String(value / 100) : value;
             wrapper.append(label, input);
             panel.append(wrapper);
             return input;
         }
 
-        const from = field('Start date', fromDate);
-        const to = field('End date', toDate);
-        const apply = button('Apply dates', 'bulkxplor-selection__button--primary');
-        const clear = button('Clear dates');
+        const from = field(range.labels[0], range.start);
+        const to = field(range.labels[1], range.end);
+        const apply = button(range.apply, 'bulkxplor-selection__button--primary');
+        const clear = button(range.clear);
         const actions = document.createElement('div');
         actions.className = 'bulkxplor-date__actions';
         actions.append(apply, clear);
@@ -95,17 +131,18 @@ HangarXPLOR.BulkEnabled = true;
         status.before(toggle);
         toolbar.append(filter, panel);
 
-        const formatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
-        function format(date) {
-            return formatter.format(new Date(date + 'T00:00:00Z'));
-        }
-
         function updateToggle() {
-            const summary = fromDate && toDate ? (fromDate === toDate ? format(fromDate) :
-                format(fromDate) + ' – ' + format(toDate)) :
-                fromDate ? 'From ' + format(fromDate) : toDate ? 'Through ' + format(toDate) : '';
-            toggle.textContent = summary || 'Date range';
-            toggle.setAttribute('aria-label', summary ? 'Date range: ' + summary : 'Date range');
+            const { start, end, format } = range;
+            let summary = '';
+            if (start !== null && end !== null) {
+                summary = start === end ? format(start) : format(start) + ' – ' + format(end);
+            } else if (start !== null) {
+                summary = 'From ' + format(start);
+            } else if (end !== null) {
+                summary = 'Through ' + format(end);
+            }
+            toggle.textContent = summary || range.name;
+            toggle.setAttribute('aria-label', summary ? range.name + ': ' + summary : range.name);
             toggle.dataset.active = String(Boolean(summary));
         }
 
@@ -123,21 +160,29 @@ HangarXPLOR.BulkEnabled = true;
             }
         }
 
-        function applyDates() {
-            const invalid = [from, to].find(input => !input.validity.valid || input.value.length > 10);
+        function read(input) {
+            if (!input.value) return null;
+            if (range.type === 'number') return toCents(input.valueAsNumber);
+            return input.value.length === 10 ? input.value : null;
+        }
+
+        function applyRange() {
+            const bounds = [from, to].map(input => ({ input, value: read(input) }));
+            const invalid = bounds.find(({ input, value }) => !input.validity.valid || (input.value && value === null));
             if (invalid) {
-                setError('Enter a valid date.', invalid);
+                setError(range.invalidInput, invalid.input);
                 return;
             }
-            if (from.value && to.value && from.value > to.value) {
-                setError('End date must be on or after the start date.', to);
+            const [{ value: start }, { value: end }] = bounds;
+            if (start !== null && end !== null && start > end) {
+                setError(range.invalidOrder, to);
                 return;
             }
             setError('');
-            fromDate = from.value;
-            toDate = to.value;
+            range.start = start;
+            range.end = end;
             updateToggle();
-            connectDateFilter();
+            connectRangeFilters();
             HangarXPLOR._pageNo = 1;
             render();
         }
@@ -146,11 +191,11 @@ HangarXPLOR.BulkEnabled = true;
             panel.hidden = !panel.hidden;
             toggle.setAttribute('aria-expanded', String(!panel.hidden));
         }, { signal });
-        apply.addEventListener('click', applyDates, { signal });
+        apply.addEventListener('click', applyRange, { signal });
         clear.addEventListener('click', () => {
             from.value = '';
             to.value = '';
-            applyDates();
+            applyRange();
         }, { signal });
         panel.addEventListener('keydown', event => {
             if (event.key === 'Escape') {
@@ -162,7 +207,7 @@ HangarXPLOR.BulkEnabled = true;
             if (event.key !== 'Enter' || !event.target.matches('input')) return;
             event.preventDefault();
             event.stopPropagation();
-            applyDates();
+            applyRange();
         }, { signal });
         panel.addEventListener('input', () => setError(''), { signal });
         updateToggle();
@@ -201,7 +246,8 @@ HangarXPLOR.BulkEnabled = true;
         toolbar.append(select, clear, status);
         search.after(toolbar);
 
-        mountDates(toolbar, status, button, render, listeners.signal);
+        connectRangeFilters();
+        for (const range of ranges) mountRange(range, toolbar, status, button, render, listeners.signal);
         HangarXPLOR.MountBulkLayout?.({
             list, status, shownPledges, loading, signal: listeners.signal,
             selectPledges(pledges, mode) {

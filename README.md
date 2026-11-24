@@ -22,6 +22,8 @@ Use the hangar search and filters to narrow the list, then choose **Select all s
 
 Open **Date range** under Search to filter by the pledge's **Created** date. Set either or both bounds and choose **Apply dates**. Both endpoints are included, and the range combines with Search and the other hangar filters. Use **Clear dates** to remove it.
 
+Open **Melt value range** to filter by the displayed **Melt Value** in USD. Enter a minimum, a maximum, or both and choose **Apply value**. The endpoints are included, and a zero bound includes pledges listed at $0.00. Use **Clear value** to remove the range.
+
 Choose **List**, **Compact list**, or **Compact grid** from the layout control. Drag a box across pledge cards to replace the selection with the cards it touches on the current results page. The keys held when you release choose the mode: Ctrl (Command on macOS) toggles each touched card and takes priority, and Shift adds them. Press Esc to cancel the drag.
 
 # Browser Support 
