@@ -11,6 +11,12 @@
   max-block-size: 78vh;
   overflow: auto;
   padding: 8px 10px 6px;
+  color-scheme: dark;
+}
+
+/* Keep RSI's decorative corner inside the scrollable panel. */
+#billing .js-bulk-ui.bulkxplor-dock > .inner > .corner-bottom-right {
+  inset-block-end: 0;
 }
 
 #billing .js-bulk-ui.bulkxplor-dock .value {
